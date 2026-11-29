@@ -197,6 +197,20 @@ There's a single scrollable tiling per workspace. Adding another monitor simply 
 | <kbd>Shift</kbd><kbd>Ctrl</kbd><kbd>Super</kbd><kbd>Up</kbd>                                      | Move active window to the above monitor |
 | <kbd>Shift</kbd><kbd>Ctrl</kbd><kbd>Super</kbd><kbd>Down</kbd>                                    | Move active window to the below monitor |
 
+### Fit all columns to the monitor ###
+
+Assign a shortcut to **Fit all tiled columns to the monitor width** in PaperWM's
+keyboard shortcut settings to resize every column in the workspace at once.
+Columns receive equal shares of the monitor's work area after subtracting margins
+and gaps. Windows stacked vertically stay in their columns. This action has no
+default shortcut; for example, you can assign `Ctrl`+`0` if you do not need that
+shortcut in applications.
+
+This is a one-time adjustment. New windows do not automatically trigger it.
+The action leaves the workspace unchanged if it contains fullscreen, maximized,
+non-resizable, or preferred-width windows. Application minimum widths can prevent
+all columns from fitting. Normal focus-mode scrolling resumes after the adjustment.
+
 ### Scratch layer ###
 
 ![The floating scratch layer, with the alt tab menu open](https://github.com/paperwm/media/blob/master/scratch.png)

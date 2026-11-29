@@ -597,6 +597,9 @@ export class Space extends Array {
                 // Update targets (NB: must happen before resize request)
                 mw._targetWidth = targetWidth;
                 mw._targetHeight = targetHeight;
+                if (targetReached) {
+                    delete mw._fitWidth;
+                }
 
                 if (!targetReached && hasNewTarget) {
                     // Explanation for `hasNewTarget` check in commit message
@@ -733,6 +736,12 @@ export class Space extends Array {
                 targetWidth = Math.max(...column.map(w => {
                     return w?._fullscreen_frame?.tiledWidth ?? w.get_frame_rect().width;
                 }));
+            }
+
+            // Keep fit requests stable while Wayland clients acknowledge resizes.
+            const pendingFit = column.find(w => w._fitWidth !== undefined);
+            if (pendingFit) {
+                targetWidth = pendingFit._fitWidth;
             }
 
             // enforce minimum
@@ -3757,6 +3766,7 @@ export function destroyHandler(actor) {
  * @param {Meta.Window} metaWindow
  */
 export function removePaperWMFlags(w) {
+    delete w._fitWidth;
     delete w._targetWidth;
     delete w._targetHeight;
     delete w._resizeHandlerAdded;
@@ -3819,6 +3829,8 @@ export function resizeHandler(metaWindow) {
     }
 
     const f = metaWindow.get_frame_rect();
+    // Accept the client size, including application minimum-size constraints.
+    delete metaWindow._fitWidth;
     metaWindow._targetWidth = null;
     metaWindow._targetHeight = null;
 
@@ -5030,6 +5042,52 @@ export function resizeWDec(metaWindow) {
 
     // Space.layout will ensure the window is moved if necessary
     metaWindow.move_resize_frame(true, targetX, frame.y, targetWidth, frame.height);
+}
+
+/**
+ * Fit all tiled columns into the current monitor, preserving vertical stacks.
+ * This is a one-shot resize; subsequent windows do not trigger another fit.
+ */
+export function fitAllColumns(_metaWindow, space) {
+    space = space ?? spaces.activeSpace;
+    if (!space || inGrab || !space.selectedWindow) {
+        return;
+    }
+
+    const columns = Array.from(space, column =>
+        column.filter(w => w.get_compositor_private())
+    ).filter(column => column.length > 0);
+    if (columns.length === 0) {
+        return;
+    }
+
+    // Leave explicitly constrained layouts unchanged.
+    const windows = columns.flat();
+    if (windows.some(w => w.fullscreen || isMaximized(w) ||
+        !w.allows_resize() || w.preferredWidth)) {
+        return;
+    }
+
+    const workArea = space.workArea();
+    const margin = Math.max(Settings.prefs.horizontal_margin, Settings.prefs.window_gap);
+    const available = Math.floor(workArea.width - 2 * margin -
+        (columns.length - 1) * Settings.prefs.window_gap);
+    if (available < columns.length) {
+        return;
+    }
+
+    const width = Math.floor(available / columns.length);
+    const remainder = available % columns.length;
+    columns.forEach((column, index) => {
+        for (const w of column) {
+            w._fitWidth = width + (index < remainder ? 1 : 0);
+        }
+    });
+    space.layout(true, {
+        ensure: false,
+        centerIfOne: false,
+        callback: () => space.viewportMoveToX(workArea.x + margin - Settings.prefs.window_gap),
+    });
 }
 
 export function getCycleWindowWidths(metaWindow) {
