@@ -657,7 +657,7 @@ export class Space extends Array {
             return;
 
         // option properties
-        const ensure = options?.ensure ?? true;
+        const ensure = !this._fitAllColumns && (options?.ensure ?? true);
         const allocators = options?.customAllocators;
         const centerIfOne = options?.centerIfOne ?? true;
         const callback = options?.callback;
@@ -813,6 +813,15 @@ export class Space extends Array {
         }
 
         callback && callback();
+
+        if (this._fitAllColumns) {
+            // Resize acknowledgements can queue another layout. Keep the whole
+            // workspace visible through that final pass, including in center mode.
+            this.viewportMoveToX(this._fitAllColumns.x);
+            if (!this._fitAllColumns.windows.some(w => w._fitWidth !== undefined)) {
+                clearFitAllColumns(this);
+            }
+        }
 
         // save the last size frame (for use in restoring)
         this.getWindows().forEach(w => {
@@ -2246,6 +2255,7 @@ border-radius: ${borderWidth}px;
     }
 
     destroy() {
+        clearFitAllColumns(this);
         this.getWindows().forEach(w => {
             removePaperWMFlags(w);
         });
@@ -4631,6 +4641,9 @@ export function move_to(space, metaWindow, options = {}) {
 }
 
 export function grabBegin(metaWindow, type) {
+    if (type !== Meta.GrabOp.COMPOSITOR && type !== Meta.GrabOp.FRAME_BUTTON) {
+        clearFitAllColumns(spaces.spaceOfWindow(metaWindow));
+    }
     switch (type) {
     case Meta.GrabOp.COMPOSITOR:
     case Meta.GrabOp.FRAME_BUTTON:
@@ -5069,12 +5082,28 @@ export function fitAllColumns(_metaWindow, space) {
     }
 
     const workArea = space.workArea();
-    const margin = Math.max(Settings.prefs.horizontal_margin, Settings.prefs.window_gap);
+    const margin = Math.max(Settings.prefs.horizontal_margin,
+        Settings.prefs.minimum_margin, Settings.prefs.window_gap);
     const available = Math.floor(workArea.width - 2 * margin -
         (columns.length - 1) * Settings.prefs.window_gap);
     if (available < columns.length) {
         return;
     }
+
+    clearFitAllColumns(space);
+    const fit = {
+        x: workArea.x + margin - Settings.prefs.window_gap,
+        windows,
+        timeoutId: 0,
+    };
+    space._fitAllColumns = fit;
+    // A client may ignore a resize request without sending size-changed.
+    // Never leave a one-shot action enforcing widths indefinitely.
+    fit.timeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 2000, () => {
+        fit.timeoutId = 0;
+        clearFitAllColumns(space);
+        return GLib.SOURCE_REMOVE;
+    });
 
     const width = Math.floor(available / columns.length);
     const remainder = available % columns.length;
@@ -5086,8 +5115,21 @@ export function fitAllColumns(_metaWindow, space) {
     space.layout(true, {
         ensure: false,
         centerIfOne: false,
-        callback: () => space.viewportMoveToX(workArea.x + margin - Settings.prefs.window_gap),
     });
+}
+
+function clearFitAllColumns(space) {
+    const fit = space?._fitAllColumns;
+    if (!fit) {
+        return;
+    }
+    if (fit.timeoutId) {
+        GLib.Source.remove(fit.timeoutId);
+    }
+    for (const w of fit.windows) {
+        delete w._fitWidth;
+    }
+    delete space._fitAllColumns;
 }
 
 export function getCycleWindowWidths(metaWindow) {
