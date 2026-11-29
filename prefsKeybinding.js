@@ -81,6 +81,7 @@ const actions = {
         'resize-h-dec',
         'resize-w-inc',
         'resize-w-dec',
+        'fit-all-columns',
         'cycle-width',
         'cycle-width-backwards',
         'cycle-height',

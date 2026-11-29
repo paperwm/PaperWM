@@ -395,6 +395,11 @@
       <summary>Decrement window width</summary>
     </key>
 
+    <key type="as" name="fit-all-columns">
+      <default><![CDATA[[]]]></default>
+      <summary>Fit all tiled columns to the monitor width</summary>
+    </key>
+
     <key type="as" name="cycle-width">
       <default><![CDATA[['<Super>r']]]></default>
       <summary>Cycle through useful window widths</summary>

@@ -284,6 +284,10 @@ export function setupActions(settings) {
         Tiling.resizeWDec,
         Meta.KeyBindingFlags.PER_WINDOW);
 
+    registerPaperAction("fit-all-columns",
+        Tiling.fitAllColumns,
+        Meta.KeyBindingFlags.PER_WINDOW);
+
     registerPaperAction("cycle-width",
         Tiling.cycleWindowWidth,
         Meta.KeyBindingFlags.PER_WINDOW);
