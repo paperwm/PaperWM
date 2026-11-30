@@ -21,7 +21,7 @@ export function enable() {
                 toggle(window);
             });
             if (isScratchWindow(window) ||
-                !Tiling.isTransient(window) && Tiling.spaces.spaceOfWindow(window).indexOf(window) === -1)
+                !Tiling.isTransient(window) && Tiling.spaces.spaceOfWindow(window)?.indexOf(window) === -1)
                 item.setOrnament(PopupMenu.Ornament.CHECK);
 
             originalBuildMenu.call(this, window);
@@ -69,7 +69,7 @@ export function makeScratch(metaWindow) {
     if (fromNonScratch) {
         // Figure out some stuff before the window is removed from the tiling
         let space = Tiling.spaces.spaceOfWindow(metaWindow);
-        fromTiling = space.indexOf(metaWindow) > -1;
+        fromTiling = space ? space.indexOf(metaWindow) > -1 : false;
         if (fromTiling) {
             windowPositionSeen = metaWindow.clone
                 .get_transformed_position()
@@ -147,7 +147,7 @@ export function toggle(metaWindow) {
     if (isScratchWindow(metaWindow)) {
         unmakeScratch(metaWindow);
     } else if (!Tiling.isTransient(metaWindow) &&
-        Tiling.spaces.spaceOfWindow(metaWindow).indexOf(metaWindow) === -1) {
+        Tiling.spaces.spaceOfWindow(metaWindow)?.indexOf(metaWindow) === -1) {
         Tiling.tileWindow(metaWindow);
     } else {
         makeScratch(metaWindow);

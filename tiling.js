@@ -206,7 +206,7 @@ export function enable(extension) {
 }
 
 export function disable() {
-    if (compositorGrab) {
+    if (compositorGrab?.window) {
         delete compositorGrab.window._paperwmDeferredInsert;
     }
     compositorGrab = null;
@@ -3518,7 +3518,7 @@ export function isFloating(metaWindow) {
         return false;
     }
     let space = spaces.spaceOfWindow(metaWindow);
-    return space.isFloating?.(metaWindow) ?? false;
+    return space?.isFloating(metaWindow) ?? false;
 }
 
 export function isScratch(metaWindow) {
@@ -4119,6 +4119,9 @@ export function tileWindow(metaWindow) {
     }
 
     const space = spaces.spaceOfWindow(metaWindow);
+    if (!space) {
+        return;
+    }
     space.removeFloating(metaWindow);
     if (space.indexOf(metaWindow) === -1) {
         insertWindow(metaWindow, { existing: true, force: true });
@@ -4214,7 +4217,7 @@ export function insertWindow(metaWindow, options = {}) {
             }
             metaWindow._paperwmAutoFloat = true;
             connectSizeChanged();
-            space.addFloating(metaWindow);
+            space?.addFloating(metaWindow);
             showWindow(metaWindow);
             metaWindow.make_above();
             return;
@@ -4295,9 +4298,9 @@ export function insertWindow(metaWindow, options = {}) {
         }
     }
 
-    if (metaWindow.is_on_all_workspaces()) {
+    if (!space || metaWindow.is_on_all_workspaces()) {
         // Only connect the necessary signals and show windows on shared
-        // secondary monitors.
+        // secondary monitors or windows without a PaperWM space.
         connectSizeChanged();
         showWindow(metaWindow);
         return;
@@ -4704,9 +4707,12 @@ export function move_to(space, metaWindow, options = {}) {
 }
 
 export function grabBegin(metaWindow, type) {
-    if (type === Meta.GrabOp.MOVING || type === Meta.GrabOp.MOVING_UNCONSTRAINED ||
-        type === Meta.GrabOp.KEYBOARD_MOVING) {
+    let tiledIndex = -1;
+    if (metaWindow && (type === Meta.GrabOp.MOVING || type === Meta.GrabOp.MOVING_UNCONSTRAINED ||
+        type === Meta.GrabOp.KEYBOARD_MOVING)) {
+        // Track compositor moves even before a new browser window is inserted.
         compositorGrab = { window: metaWindow, type };
+        tiledIndex = spaces.spaceOfWindow(metaWindow)?.indexOf(metaWindow) ?? -1;
     }
 
     switch (type) {
@@ -4715,7 +4721,7 @@ export function grabBegin(metaWindow, type) {
         // Don't handle pushModal grabs and SCD button (close/minimize/etc.) grabs
         break;
     case Meta.GrabOp.KEYBOARD_MOVING:
-        if (!isTiled(metaWindow) || spaces.spaceOfWindow(metaWindow).indexOf(metaWindow) === -1) {
+        if (tiledIndex === -1 || !isTiled(metaWindow)) {
             return;
         }
         inGrab = new Grab.MoveGrab(metaWindow, type);
@@ -4732,12 +4738,12 @@ export function grabBegin(metaWindow, type) {
         // Client-driven drag (e.g. xdg_toplevel_drag_v1 browser tab drags): the
         // compositor moves the window itself, so don't end the grab op or
         // create a MoveGrab. Leave the layout untouched until the drop.
-        if (spaces.spaceOfWindow(metaWindow)?.indexOf(metaWindow) !== -1) {
+        if (tiledIndex !== -1) {
             metaWindow._paperwmToplevelDrag = true;
         }
         break;
     case Meta.GrabOp.MOVING:
-        if (!isTiled(metaWindow) || spaces.spaceOfWindow(metaWindow).indexOf(metaWindow) === -1) {
+        if (tiledIndex === -1 || !isTiled(metaWindow)) {
             return;
         }
 
