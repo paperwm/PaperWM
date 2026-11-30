@@ -3601,6 +3601,30 @@ export function registerWindow(metaWindow) {
         focus_handler(metaWindow, user_data);
     });
     signals.connect(metaWindow, 'size-changed', allocateClone);
+
+    // Applications can publish popup hints after their first frame.
+    const updateFloating = () => {
+        // Fullscreen and scratch handling also set "above" themselves.
+        if (metaWindow.unmapped || metaWindow._paperwmUnmanaging ||
+            metaWindow.fullscreen || Scratch.isScratchWindow(metaWindow) ||
+            !metaWindow.get_compositor_private() || add_filter(metaWindow)) {
+            return;
+        }
+
+        const space = spaces.spaceOfWindow(metaWindow);
+        if (!space || space.indexOf(metaWindow) === -1) {
+            return;
+        }
+
+        metaWindow._paperwmAutoFloat = true;
+        space.removeWindow(metaWindow);
+        space.addFloating(metaWindow);
+        showWindow(metaWindow);
+        metaWindow.make_above();
+    };
+    signals.connect(metaWindow, 'notify::above', updateFloating);
+    signals.connect(metaWindow, 'notify::window-type', updateFloating);
+
     // Note: runs before gnome-shell's minimize handling code
     signals.connect(metaWindow, 'notify::fullscreen', () => {
         // if window is in a column, expel it
@@ -4086,6 +4110,9 @@ export function add_filter(meta_window) {
         return false;
     }
     if (meta_window._paperwmAutoFloat) {
+        return false;
+    }
+    if (meta_window.is_above() && !meta_window.fullscreen) {
         return false;
     }
 
