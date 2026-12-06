@@ -4871,49 +4871,57 @@ export function getDefaultFocusMode() {
 
 function watchPictureInPictureFocus() {
     let lastWindow;
+    let wasInside = false;
+
+    const isPiP = window => window && Settings.pictureInPictureTitle.test(window.title);
+    const containsPointer = (window, x, y) => {
+        const frame = window.get_frame_rect();
+        return x >= frame.x && x < frame.x + frame.width &&
+            y >= frame.y && y < frame.y + frame.height;
+    };
+    const pipAtPoint = (x, y) => {
+        // Pick the visible surface, not a window rectangle behind another actor.
+        let actor = global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE, x, y);
+        while (actor && !(actor instanceof Meta.WindowActor))
+            actor = actor.get_parent();
+        const window = actor?.meta_window;
+        return isPiP(window) && containsPointer(window, x, y) ? window : null;
+    };
+
+    const [x, y] = global.get_pointer();
+    let hoveredPiP = pipAtPoint(x, y);
     const focusChanged = () => {
-        pipPointerWatch?.remove();
-        pipPointerWatch = null;
-
         const window = global.display.focus_window;
-        if (!window)
-            return;
-        if (!Settings.pictureInPictureTitle.test(window.title)) {
+        const [px, py] = global.get_pointer();
+        wasInside = isPiP(window) && containsPointer(window, px, py);
+        if (window && !isPiP(window))
             lastWindow = window;
-            return;
-        }
-
-        const previous = lastWindow;
-        if (!previous)
-            return;
-
-        const containsPointer = (x, y) => {
-            const frame = window.get_frame_rect();
-            return x >= frame.x && x < frame.x + frame.width &&
-                y >= frame.y && y < frame.y + frame.height;
-        };
-        const [x, y] = global.get_pointer();
-        let wasInside = containsPointer(x, y);
-        pipPointerWatch = getPointerWatcher().addWatch(50, (px, py) => {
-            if (global.display.focus_window !== window || inGrab || compositorGrab || Main.overview.visible)
-                return;
-            if (containsPointer(px, py)) {
-                wasInside = true;
-                return;
-            }
-            if (!wasInside)
-                return;
-
-            pipPointerWatch.remove();
-            pipPointerWatch = null;
-            if (previous.get_compositor_private() && !previous.minimized &&
-                (previous.is_on_all_workspaces() ||
-                    previous.get_workspace() === workspaceManager.get_active_workspace()))
-                Main.activateWindow(previous);
-        });
     };
     signals.connect(global.display, 'notify::focus-window', focusChanged);
     focusChanged();
+
+    pipPointerWatch = getPointerWatcher().addWatch(50, (px, py) => {
+        const pip = pipAtPoint(px, py);
+        const entered = pip && hoveredPiP !== pip;
+        hoveredPiP = pip;
+        if (inGrab || compositorGrab || inPreview !== PreviewMode.NONE || Main.overview.visible)
+            return;
+
+        const window = global.display.focus_window;
+        if (entered && window !== pip) {
+            Main.activateWindow(pip);
+        } else if (isPiP(window)) {
+            if (containsPointer(window, px, py)) {
+                wasInside = true;
+            } else if (wasInside) {
+                wasInside = false;
+                if (lastWindow?.get_compositor_private() && !lastWindow.minimized &&
+                    (lastWindow.is_on_all_workspaces() ||
+                        lastWindow.get_workspace() === workspaceManager.get_active_workspace()))
+                    Main.activateWindow(lastWindow);
+            }
+        }
+    });
 }
 
 // `MetaWindow::focus` handling
