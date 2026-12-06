@@ -13,6 +13,7 @@ import {
 import { Easer, DispatcherMode } from './utils.js';
 import { ClickOverlay } from './stackoverlay.js';
 import { WorkspaceSettings } from './workspace.js';
+import { getPointerWatcher } from './pointerwatcher.js';
 
 const { signals: Signals } = imports;
 const workspaceManager = global.workspace_manager;
@@ -93,6 +94,9 @@ let saveState;
 let startupTimeoutId, timerId, fullscreenStartTimeout, stackSlurpTimeout, workspaceChangeTimeouts;
 let monitorChangeTimeout, driftTimeout;
 let workspaceSettings;
+let pendingGrabInsert;
+let compositorGrab;
+let pipPointerWatch;
 export let inGrab;
 export function enable(extension) {
     inGrab = false;
@@ -110,6 +114,7 @@ export function enable(extension) {
 
     signals = new Utils.Signals();
     grabSignals = new Utils.Signals();
+    watchPictureInPictureFocus();
 
     workspaceChangeTimeouts = []; // init array to hold timeouts
 
@@ -204,6 +209,13 @@ export function enable(extension) {
 }
 
 export function disable() {
+    pipPointerWatch?.remove();
+    pipPointerWatch = null;
+    if (compositorGrab?.window) {
+        delete compositorGrab.window._paperwmDeferredInsert;
+    }
+    compositorGrab = null;
+
     Utils.timeout_remove(startupTimeoutId);
     startupTimeoutId = null;
     Utils.timeout_remove(timerId);
@@ -229,6 +241,7 @@ export function disable() {
     displayConfig = null;
     spaces.destroy();
     inGrab = null;
+    pendingGrabInsert = null;
     gsettings = null;
     backgroundGroup = null;
     backgroundSettings = null;
@@ -242,6 +255,14 @@ export function disable() {
  */
 export function setInGrab(value) {
     inGrab = value;
+    if (!inGrab && pendingGrabInsert) {
+        const metaWindow = pendingGrabInsert;
+        pendingGrabInsert = null;
+        if (!metaWindow._paperwmUnmanaging && metaWindow.get_compositor_private() &&
+            spaces.spaceOfWindow(metaWindow)?.indexOf(metaWindow) === -1) {
+            insertWindow(metaWindow, { existing: true });
+        }
+    }
 }
 
 export class Space extends Array {
@@ -3502,7 +3523,7 @@ export function isFloating(metaWindow) {
         return false;
     }
     let space = spaces.spaceOfWindow(metaWindow);
-    return space.isFloating?.(metaWindow) ?? false;
+    return space?.isFloating(metaWindow) ?? false;
 }
 
 export function isScratch(metaWindow) {
@@ -3585,6 +3606,30 @@ export function registerWindow(metaWindow) {
         focus_handler(metaWindow, user_data);
     });
     signals.connect(metaWindow, 'size-changed', allocateClone);
+
+    // Applications can publish popup hints after their first frame.
+    const updateFloating = () => {
+        // Fullscreen and scratch handling also set "above" themselves.
+        if (metaWindow.unmapped || metaWindow._paperwmUnmanaging ||
+            metaWindow.fullscreen || Scratch.isScratchWindow(metaWindow) ||
+            !metaWindow.get_compositor_private() || add_filter(metaWindow)) {
+            return;
+        }
+
+        const space = spaces.spaceOfWindow(metaWindow);
+        if (!space || space.indexOf(metaWindow) === -1) {
+            return;
+        }
+
+        metaWindow._paperwmAutoFloat = true;
+        space.removeWindow(metaWindow);
+        space.addFloating(metaWindow);
+        showWindow(metaWindow);
+        metaWindow.make_above();
+    };
+    signals.connect(metaWindow, 'notify::above', updateFloating);
+    signals.connect(metaWindow, 'notify::window-type', updateFloating);
+
     // Note: runs before gnome-shell's minimize handling code
     signals.connect(metaWindow, 'notify::fullscreen', () => {
         // if window is in a column, expel it
@@ -3767,6 +3812,9 @@ export function removePaperWMFlags(w) {
     delete w._fullscreen_lock;
     delete w._fullscreen_above;
     delete w._last_layout_frame;
+    delete w._paperwmAutoFloat;
+    delete w._paperwmDeferredInsert;
+    delete w._paperwmToplevelDrag;
 }
 
 export function addPositionHandler(metaWindow) {
@@ -3905,6 +3953,11 @@ export function resizeHandler(metaWindow) {
  * @param {*} metaWindow
  */
 export function nonTiledSizeHandler(metaWindow) {
+    // App-managed floating windows retain their own geometry, including on fullscreen exit.
+    if (metaWindow._paperwmAutoFloat) {
+        return;
+    }
+
     // if window is fullscreen ==> set lock
     if (metaWindow.fullscreen) {
         metaWindow._fullscreen_lock = true;
@@ -4061,8 +4114,50 @@ export function add_filter(meta_window) {
     if (Scratch.isScratchWindow(meta_window)) {
         return false;
     }
+    if (meta_window._paperwmAutoFloat) {
+        return false;
+    }
+    if (meta_window.is_above() && !meta_window.fullscreen) {
+        return false;
+    }
 
     return true;
+}
+
+export function tileWindow(metaWindow) {
+    if (isTransient(metaWindow) || is_override_redirect(metaWindow) ||
+        !metaWindow.get_compositor_private()) {
+        return;
+    }
+
+    // Unsticking can synchronously insert the window, so register it first.
+    if (!metaWindow.clone) {
+        registerWindow(metaWindow);
+        allocateClone(metaWindow);
+    }
+    addResizeHandler(metaWindow);
+    addPositionHandler(metaWindow);
+    delete metaWindow.unmapped;
+    delete metaWindow._paperwmAutoFloat;
+
+    if (Scratch.isScratchWindow(metaWindow)) {
+        Scratch.unmakeScratch(metaWindow);
+    }
+    if (metaWindow.is_above()) {
+        metaWindow.unmake_above();
+    }
+    if (metaWindow.is_on_all_workspaces()) {
+        metaWindow.unstick();
+    }
+
+    const space = spaces.spaceOfWindow(metaWindow);
+    if (!space) {
+        return;
+    }
+    space.removeFloating(metaWindow);
+    if (space.indexOf(metaWindow) === -1) {
+        insertWindow(metaWindow, { existing: true, force: true });
+    }
 }
 
 /**
@@ -4091,9 +4186,16 @@ export function remove_handler(workspace, meta_window) {
    Handle windows entering workspaces.
 */
 export function add_handler(_ws, metaWindow) {
-    // Do not handle grabbed windows
-    if (inGrab && inGrab.window === metaWindow)
+    // First-frame insertion owns new windows during a compositor move.
+    if (compositorGrab?.window === metaWindow && metaWindow.unmapped) {
         return;
+    }
+
+    // Retry once PaperWM releases the grabbed window.
+    if (inGrab && inGrab.window === metaWindow) {
+        pendingGrabInsert = metaWindow;
+        return;
+    }
 
     let actor = metaWindow.get_compositor_private();
     if (actor) {
@@ -4114,15 +4216,14 @@ export function add_handler(_ws, metaWindow) {
 */
 export function insertWindow(metaWindow, options = {}) {
     const existing = options?.existing ?? false;
+    const force = options?.force ?? false;
     const dropping = options?.dropping ?? false;
     const dropCallback = options?.dropCallback ?? function() {};
 
-    // Add newly created windows to the space being previewed
-    if (!existing &&
-        !metaWindow.is_on_all_workspaces() &&
-        metaWindow.get_workspace() !== spaces.selectedSpace.workspace) {
-        metaWindow.redirected = true;
-        metaWindow.change_workspace(spaces.selectedSpace.workspace);
+    if (!existing && compositorGrab?.window === metaWindow) {
+        metaWindow._paperwmDeferredInsert = true;
+        // window_created hid the actor; the browser needs it visible while dragging.
+        showWindow(metaWindow);
         return;
     }
 
@@ -4137,9 +4238,31 @@ export function insertWindow(metaWindow, options = {}) {
     };
 
     const actor = metaWindow.get_compositor_private();
+    const space = spaces.spaceOfWindow(metaWindow);
 
     let overwriteSpace;
     if (!existing) {
+        let winprop = Settings.find_winprop(metaWindow);
+        if (winprop?.float || metaWindow.is_above()) {
+            if (winprop?.oneshot) {
+                Settings.winprops.splice(Settings.winprops.indexOf(winprop), 1);
+            }
+            metaWindow._paperwmAutoFloat = true;
+            connectSizeChanged();
+            space?.addFloating(metaWindow);
+            showWindow(metaWindow);
+            metaWindow.make_above();
+            return;
+        }
+
+        // Add newly created tiled windows to the space being previewed.
+        if (!metaWindow.is_on_all_workspaces() &&
+            metaWindow.get_workspace() !== spaces.selectedSpace.workspace) {
+            metaWindow.redirected = true;
+            metaWindow.change_workspace(spaces.selectedSpace.workspace);
+            return;
+        }
+
         /**
          * Note: Can't trust global.display.focus_window to determine currently focused window.
          * The mru is more flexible. (global.display.focus_window does not always agree with mru[0]).
@@ -4153,7 +4276,6 @@ export function insertWindow(metaWindow, options = {}) {
 
         let addToScratch = false;
 
-        let winprop = Settings.find_winprop(metaWindow);
         if (winprop) {
             if (winprop.oneshot) {
                 Settings.winprops.splice(Settings.winprops.indexOf(winprop), 1);
@@ -4208,9 +4330,9 @@ export function insertWindow(metaWindow, options = {}) {
         }
     }
 
-    if (metaWindow.is_on_all_workspaces()) {
+    if (!space || metaWindow.is_on_all_workspaces()) {
         // Only connect the necessary signals and show windows on shared
-        // secondary monitors.
+        // secondary monitors or windows without a PaperWM space.
         connectSizeChanged();
         showWindow(metaWindow);
         return;
@@ -4219,8 +4341,6 @@ export function insertWindow(metaWindow, options = {}) {
         Scratch.makeScratch(metaWindow);
         return;
     }
-
-    const space = spaces.spaceOfWindow(metaWindow);
 
     if (overwriteSpace !== undefined) {
         const newspace = spaces.spaceOfIndex(overwriteSpace);
@@ -4246,7 +4366,7 @@ Opening "${metaWindow?.title}" on current space.`);
     }
     const active = space.selectedWindow;
 
-    if (!add_filter(metaWindow)) {
+    if (!add_filter(metaWindow) && (!force || isTransient(metaWindow))) {
         connectSizeChanged();
         space.addFloating(metaWindow);
         // Make sure the window is on the correct monitor
@@ -4619,16 +4739,24 @@ export function move_to(space, metaWindow, options = {}) {
 }
 
 export function grabBegin(metaWindow, type) {
+    let tiledIndex = -1;
+    if (metaWindow && (type === Meta.GrabOp.MOVING || type === Meta.GrabOp.MOVING_UNCONSTRAINED ||
+        type === Meta.GrabOp.KEYBOARD_MOVING)) {
+        // Track compositor moves even before a new browser window is inserted.
+        compositorGrab = { window: metaWindow, type };
+        tiledIndex = spaces.spaceOfWindow(metaWindow)?.indexOf(metaWindow) ?? -1;
+    }
+
     switch (type) {
     case Meta.GrabOp.COMPOSITOR:
     case Meta.GrabOp.FRAME_BUTTON:
         // Don't handle pushModal grabs and SCD button (close/minimize/etc.) grabs
         break;
     case Meta.GrabOp.KEYBOARD_MOVING:
-        inGrab = new Grab.MoveGrab(metaWindow, type);
-        if (!isTiled(metaWindow)) {
+        if (tiledIndex === -1 || !isTiled(metaWindow)) {
             return;
         }
+        inGrab = new Grab.MoveGrab(metaWindow, type);
 
         // NOTE: Keyboard grab moves the cursor, but it happens after grab
         // signals have run. Simply delay the dnd so it will get the correct
@@ -4638,9 +4766,16 @@ export function grabBegin(metaWindow, type) {
             inGrab.beginDnD();
         });
         break;
-    case Meta.GrabOp.MOVING:
     case Meta.GrabOp.MOVING_UNCONSTRAINED: // introduced in Gnome 44
-        if (!isTiled(metaWindow)) {
+        // Client-driven drag (e.g. xdg_toplevel_drag_v1 browser tab drags): the
+        // compositor moves the window itself, so don't end the grab op or
+        // create a MoveGrab. Leave the layout untouched until the drop.
+        if (tiledIndex !== -1) {
+            metaWindow._paperwmToplevelDrag = true;
+        }
+        break;
+    case Meta.GrabOp.MOVING:
+        if (tiledIndex === -1 || !isTiled(metaWindow)) {
             return;
         }
 
@@ -4676,12 +4811,32 @@ export function grabBegin(metaWindow, type) {
     }
 }
 
-export function grabEnd(_metaWindow, _type) {
-    if (!inGrab || inGrab.dnd || inGrab.grabbed)
-        return;
+export function grabEnd(metaWindow, _type) {
+    compositorGrab = null;
 
-    inGrab.end();
-    inGrab = false;
+    if (inGrab && !inGrab.dnd && !inGrab.grabbed) {
+        inGrab.end();
+        setInGrab(false);
+    }
+
+    if (metaWindow?._paperwmDeferredInsert) {
+        delete metaWindow._paperwmDeferredInsert;
+        if (!metaWindow._paperwmUnmanaging && metaWindow.get_compositor_private() &&
+            spaces.spaceOfWindow(metaWindow)?.indexOf(metaWindow) === -1) {
+            insertWindow(metaWindow, { existing: false });
+        }
+    }
+
+    if (metaWindow?._paperwmToplevelDrag) {
+        delete metaWindow._paperwmToplevelDrag;
+        if (!metaWindow._paperwmUnmanaging && metaWindow.get_compositor_private()) {
+            const space = spaces.spaceOfWindow(metaWindow);
+            if (space) {
+                space.removeWindow(metaWindow);
+                insertWindow(metaWindow, { existing: true });
+            }
+        }
+    }
 }
 
 /**
@@ -4712,6 +4867,61 @@ export function getDefaultFocusMode() {
     } else {
         return modes.DEFAULT;
     }
+}
+
+function watchPictureInPictureFocus() {
+    let lastWindow;
+    let wasInside = false;
+
+    const isPiP = window => window && Settings.pictureInPictureTitle.test(window.title);
+    const containsPointer = (window, x, y) => {
+        const frame = window.get_frame_rect();
+        return x >= frame.x && x < frame.x + frame.width &&
+            y >= frame.y && y < frame.y + frame.height;
+    };
+    const pipAtPoint = (x, y) => {
+        // Pick the visible surface, not a window rectangle behind another actor.
+        let actor = global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE, x, y);
+        while (actor && !(actor instanceof Meta.WindowActor))
+            actor = actor.get_parent();
+        const window = actor?.meta_window;
+        return isPiP(window) && containsPointer(window, x, y) ? window : null;
+    };
+
+    const [x, y] = global.get_pointer();
+    let hoveredPiP = pipAtPoint(x, y);
+    const focusChanged = () => {
+        const window = global.display.focus_window;
+        const [px, py] = global.get_pointer();
+        wasInside = isPiP(window) && containsPointer(window, px, py);
+        if (window && !isPiP(window))
+            lastWindow = window;
+    };
+    signals.connect(global.display, 'notify::focus-window', focusChanged);
+    focusChanged();
+
+    pipPointerWatch = getPointerWatcher().addWatch(50, (px, py) => {
+        const pip = pipAtPoint(px, py);
+        const entered = pip && hoveredPiP !== pip;
+        hoveredPiP = pip;
+        if (inGrab || compositorGrab || inPreview !== PreviewMode.NONE || Main.overview.visible)
+            return;
+
+        const window = global.display.focus_window;
+        if (entered && window !== pip) {
+            Main.activateWindow(pip);
+        } else if (isPiP(window)) {
+            if (containsPointer(window, px, py)) {
+                wasInside = true;
+            } else if (wasInside) {
+                wasInside = false;
+                if (lastWindow?.get_compositor_private() && !lastWindow.minimized &&
+                    (lastWindow.is_on_all_workspaces() ||
+                        lastWindow.get_workspace() === workspaceManager.get_active_workspace()))
+                    Main.activateWindow(lastWindow);
+            }
+        }
+    });
 }
 
 // `MetaWindow::focus` handling

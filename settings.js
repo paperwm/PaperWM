@@ -21,6 +21,8 @@ export const OpenWindowPositions = { RIGHT: 0, LEFT: 1, START: 2, END: 3, DOWN: 
 // Animation used when ensuring viewport on a window
 export const EnsureViewportAnimation = { NONE: 0, TRANSLATE: 1, FADE: 2 };
 
+export const pictureInPictureTitle = /^Picture[- ]in[- ]picture$/i;
+
 export let prefs;
 let gsettings, keybindSettings, _overriddingConflicts;
 let acceleratorParse;
@@ -102,6 +104,13 @@ export function enable(extension) {
         wm_class: /gnome-screenshot/i,
         scratch_layer: true,
         focus: true,
+    });
+    // Browser Picture-in-Picture windows (Chrome: "Picture in picture",
+    // Firefox: "Picture-in-Picture"). Matched on title only: on Wayland the
+    // wm_class of Chrome's PiP window is still empty at first-frame.
+    defwinprop({
+        title: pictureInPictureTitle,
+        float: true,
     });
 
     addWinpropsFromGSettings();
