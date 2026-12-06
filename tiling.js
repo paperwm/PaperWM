@@ -13,6 +13,7 @@ import {
 import { Easer, DispatcherMode } from './utils.js';
 import { ClickOverlay } from './stackoverlay.js';
 import { WorkspaceSettings } from './workspace.js';
+import { getPointerWatcher } from './pointerwatcher.js';
 
 const { signals: Signals } = imports;
 const workspaceManager = global.workspace_manager;
@@ -95,6 +96,7 @@ let monitorChangeTimeout, driftTimeout;
 let workspaceSettings;
 let pendingGrabInsert;
 let compositorGrab;
+let pipPointerWatch;
 export let inGrab;
 export function enable(extension) {
     inGrab = false;
@@ -112,6 +114,7 @@ export function enable(extension) {
 
     signals = new Utils.Signals();
     grabSignals = new Utils.Signals();
+    watchPictureInPictureFocus();
 
     workspaceChangeTimeouts = []; // init array to hold timeouts
 
@@ -206,6 +209,8 @@ export function enable(extension) {
 }
 
 export function disable() {
+    pipPointerWatch?.remove();
+    pipPointerWatch = null;
     if (compositorGrab?.window) {
         delete compositorGrab.window._paperwmDeferredInsert;
     }
@@ -4862,6 +4867,53 @@ export function getDefaultFocusMode() {
     } else {
         return modes.DEFAULT;
     }
+}
+
+function watchPictureInPictureFocus() {
+    let lastWindow;
+    const focusChanged = () => {
+        pipPointerWatch?.remove();
+        pipPointerWatch = null;
+
+        const window = global.display.focus_window;
+        if (!window)
+            return;
+        if (!Settings.pictureInPictureTitle.test(window.title)) {
+            lastWindow = window;
+            return;
+        }
+
+        const previous = lastWindow;
+        if (!previous)
+            return;
+
+        const containsPointer = (x, y) => {
+            const frame = window.get_frame_rect();
+            return x >= frame.x && x < frame.x + frame.width &&
+                y >= frame.y && y < frame.y + frame.height;
+        };
+        const [x, y] = global.get_pointer();
+        let wasInside = containsPointer(x, y);
+        pipPointerWatch = getPointerWatcher().addWatch(50, (px, py) => {
+            if (global.display.focus_window !== window || inGrab || compositorGrab || Main.overview.visible)
+                return;
+            if (containsPointer(px, py)) {
+                wasInside = true;
+                return;
+            }
+            if (!wasInside)
+                return;
+
+            pipPointerWatch.remove();
+            pipPointerWatch = null;
+            if (previous.get_compositor_private() && !previous.minimized &&
+                (previous.is_on_all_workspaces() ||
+                    previous.get_workspace() === workspaceManager.get_active_workspace()))
+                Main.activateWindow(previous);
+        });
+    };
+    signals.connect(global.display, 'notify::focus-window', focusChanged);
+    focusChanged();
 }
 
 // `MetaWindow::focus` handling
