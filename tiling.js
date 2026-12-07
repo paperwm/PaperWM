@@ -359,9 +359,8 @@ export class Space extends Array {
             style_class: 'paperwm-window-position-bar-backdrop',
             reactive: true,
         });
-        signals.connect(this.windowPositionBarBackdrop, 'scroll-event', (_actor, event) => {
-            Topbar.topBarScrollAction(event);
-        });
+        signals.connect(this.windowPositionBarBackdrop, 'scroll-event', (_actor, event) =>
+            Topbar.topBarScrollAction(event, this));
         this.windowPositionBar = new St.Widget({
             name: 'windowPositionBar',
             style_class: 'paperwm-window-position-bar tile-preview',
@@ -1800,6 +1799,7 @@ border-radius: ${borderWidth}px;
      * @param {boolean} enable
      */
     enableWindowPositionBar(enable = true) {
+        Topbar.queueExternalScrollSync();
         const add = enable && this.showPositionBar;
         if (add) {
             // [this.windowPositionBarBackdrop, this.windowPositionBar]
@@ -1825,6 +1825,7 @@ border-radius: ${borderWidth}px;
     }
 
     updateWindowPositionBar() {
+        Topbar.queueExternalScrollSync();
         // if pref show-window-position-bar, exit
         if (!this.showPositionBar) {
             return;
@@ -1863,6 +1864,7 @@ border-radius: ${borderWidth}px;
      * @param {boolean} visible
      */
     setSpaceTopbarElementsVisible(visible = false, options = {}) {
+        Topbar.queueExternalScrollSync();
         const force = options?.force ?? false;
         const setVisible = v => {
             if (v) {
@@ -2527,6 +2529,7 @@ export const Spaces = class Spaces extends Map {
      */
     setMonitors(monitor, space, save = false) {
         this.monitors.set(monitor, space);
+        Topbar.queueExternalScrollSync();
         saveState.update(save);
     }
 
