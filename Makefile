@@ -14,8 +14,11 @@ GSCHEMA_FILES  = schemas/org.gnome.shell.extensions.paperwm.gschema.xml
 JS_FILES       = $(wildcard *.js)
 UI_FILES       = $(wildcard *.ui)
 RESOURCE_FILES = $(wildcard resources/*)
+PO_FILES       = $(wildcard po/*.po)
+MO_FILES       = $(patsubst po/%.po,locale/%/LC_MESSAGES/paperwm-prefs.mo,$(PO_FILES))
+MSGFMT        ?= msgfmt
 
-RELEASE_FILES = $(JS_FILES) $(UI_FILES) $(RESOURCE_FILES) \
+RELEASE_FILES = $(JS_FILES) $(UI_FILES) $(RESOURCE_FILES) $(MO_FILES) \
 				$(CONFIG_FILES) $(GSCHEMA_FILES) \
 				schemas/gschemas.compiled \
 				metadata.json \
@@ -36,7 +39,7 @@ SHELL=/bin/bash
 all: $(RELEASE_FILES)
 
 ## Install PaperWM on this system
-install: schemas/gschemas.compiled
+install: schemas/gschemas.compiled $(MO_FILES)
 	@if [[ ! -L "$(TARGET)" && -d "$(TARGET)" ]]; \
 	then                                    \
 		echo;                               \
@@ -94,6 +97,11 @@ $(EXT_ID).zip: $(RELEASE_FILES)
 schemas/gschemas.compiled: $(GSCHEMA_FILES)
 	@$(call rich_echo,"MAKE","$@")
 	@$(MAKE) -C schemas gschemas.compiled
+
+locale/%/LC_MESSAGES/paperwm-prefs.mo: po/%.po
+	@$(call rich_echo,"MSGFMT","$@")
+	@mkdir -p "$(@D)"
+	@$(MSGFMT) --check -o "$@" "$<"
 
 .PHONY: install uninstall release
 

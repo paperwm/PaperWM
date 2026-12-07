@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<interface>
+<interface domain="paperwm-prefs">
   <requires lib="gtk" version="4.0"/>
   <template class="KeybindingsPane" parent="GtkBox">
     <property name="focusable">False</property>

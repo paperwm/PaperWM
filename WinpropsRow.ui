@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<interface>
+<interface domain="paperwm-prefs">
   <requires lib="gtk" version="4.0" />
   <template class="WinpropsRow" parent="GtkListBoxRow">
     <style>

@@ -8,11 +8,17 @@ stdenv.mkDerivation {
   version = "unstable";
   src = ./.;
 
-  makeFlags = [ "SOURCE=$(src)" "EXT_DIR=$(out)/share/gnome-shell/extensions" ];
+  buildFlags = [ "release" ];
 
-  nativeBuildInputs = with pkgs;
-    [ glib
-    ];
+  nativeBuildInputs = with pkgs; [ gettext glib unzip zip ];
+
+  installPhase = ''
+    runHook preInstall
+    extensionDir="$out/share/gnome-shell/extensions/${uuid}"
+    mkdir -p "$extensionDir"
+    unzip -q ${uuid}.zip -d "$extensionDir"
+    runHook postInstall
+  '';
 
   passthru = {
     extensionPortalSlug = "paperwm";

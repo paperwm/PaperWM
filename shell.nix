@@ -1,6 +1,6 @@
 with import <nixpkgs> {};
 
 runCommand "shell" {
-buildInputs = [ glib ];
+buildInputs = [ gettext glib unzip zip ];
 } ""
 

@@ -6,15 +6,15 @@ import Gtk from 'gi://Gtk';
 
 import { AcceleratorParse } from './acceleratorparse.js';
 
-const _ = s => s;
+import { gettext as _ } from './prefsI18n.js';
 
 const KEYBINDINGS_KEY = 'org.gnome.shell.extensions.paperwm.keybindings';
 
 const sections = {
-    windows: 'Windows',
-    workspaces: 'Workspaces',
-    monitors: 'Monitors',
-    scratch: 'Scratch layer',
+    windows: _('Windows'),
+    workspaces: _('Workspaces'),
+    monitors: _('Monitors'),
+    scratch: _('Scratch layer'),
 };
 
 const actions = {
@@ -341,6 +341,7 @@ const Keybinding = GObject.registerClass({
         super._init(params);
         this._settings = settings;
         this.acceleratorParse = acceleratorParse;
+        // Shortcut descriptions are catalogued from the keybindings schema summaries.
         this._description = _(this._settings.settings_schema.get_key(this.action).get_summary());
 
         this._combos = new Gio.ListStore();
@@ -1054,7 +1055,7 @@ export const KeybindingsPane = GObject.registerClass({
             box.append(new Gtk.Separator({ orientation: Gtk.Orientation.HORIZONTAL }));
         box.append(new Gtk.Label({
             use_markup: true,
-            label: _(`<b>${sections[row.keybinding.section]}</b>`),
+            label: `<b>${GLib.markup_escape_text(sections[row.keybinding.section], -1)}</b>`,
             xalign: 0.0,
             halign: Gtk.Align.CENTER,
             margin_start: 12,
