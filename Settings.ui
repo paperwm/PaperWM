@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<interface>
+<interface domain="paperwm-prefs">
   <requires lib="gtk" version="4.0"/>
   <object class="GtkAdjustment" id="horizontal-friction-adjustment">
     <property name="upper">10</property>
@@ -729,7 +729,7 @@
                               <object class="GtkSpinButton" id="hmargin_spinner">
                                 <property name="width_chars">2</property>
                                 <property name="max_width_chars">2</property>
-                                <property name="text" translatable="yes">0</property>
+                                <property name="text">0</property>
                                 <property name="adjustment">horizontal_margin</property>
                                 <property name="snap_to_ticks">1</property>
                                 <property name="numeric">1</property>
@@ -772,7 +772,7 @@
                               <object class="GtkSpinButton" id="top_margin_spinner">
                                 <property name="width_chars">2</property>
                                 <property name="max_width_chars">2</property>
-                                <property name="text" translatable="yes">0</property>
+                                <property name="text">0</property>
                                 <property name="adjustment">vertical_margin</property>
                                 <property name="snap_to_ticks">1</property>
                                 <property name="numeric">1</property>
@@ -815,7 +815,7 @@
                               <object class="GtkSpinButton" id="bottom_margin_spinner">
                                 <property name="width_chars">2</property>
                                 <property name="max_width_chars">2</property>
-                                <property name="text" translatable="yes">0</property>
+                                <property name="text">0</property>
                                 <property name="adjustment">vertical_margin_bottom</property>
                                 <property name="snap_to_ticks">1</property>
                                 <property name="numeric">1</property>
@@ -864,7 +864,7 @@
                                 <child>
                                   <object class="GtkButton" id="cycle_widths_reset_button">
                                     <property name="margin_end">8</property>
-                                    <property name="label">reset</property>
+                                    <property name="label" translatable="yes">reset</property>
                                     <property name="tooltip_text" translatable="yes">Resets width values to the default PaperWM width values</property>
                                   </object>
                                 </child>
@@ -918,7 +918,7 @@
                                 <child>
                                   <object class="GtkButton" id="cycle_heights_reset_button">
                                     <property name="margin_end">8</property>
-                                    <property name="label">reset</property>
+                                    <property name="label" translatable="yes">reset</property>
                                     <property name="tooltip_text" translatable="yes">Resets height values to the default PaperWM height values</property>
                                   </object>
                                 </child>
@@ -2412,7 +2412,7 @@ button or using the &lt;i&gt;Switch between positions for creating windows (e.g.
                                 <property name="editable">True</property>
                                 <property name="width_chars">2</property>
                                 <property name="max_width_chars">2</property>
-                                <property name="text" translatable="yes">0</property>
+                                <property name="text">0</property>
                                 <property name="adjustment">horizontal-sensitivity-adjustment</property>
                                 <property name="digits">1</property>
                                 <property name="snap_to_ticks">1</property>
@@ -2440,7 +2440,7 @@ button or using the &lt;i&gt;Switch between positions for creating windows (e.g.
                               <object class="GtkSpinButton" id="horizontal-friction">
                                 <property name="width_chars">2</property>
                                 <property name="max_width_chars">2</property>
-                                <property name="text" translatable="yes">0,0</property>
+                                <property name="text">0,0</property>
                                 <property name="adjustment">horizontal-friction-adjustment</property>
                                 <property name="digits">1</property>
                                 <property name="snap_to_ticks">1</property>
@@ -2485,7 +2485,7 @@ button or using the &lt;i&gt;Switch between positions for creating windows (e.g.
                               <object class="GtkSpinButton" id="vertical-sensitivity">
                                 <property name="width_chars">2</property>
                                 <property name="max_width_chars">2</property>
-                                <property name="text" translatable="yes">0</property>
+                                <property name="text">0</property>
                                 <property name="adjustment">vertical-sensitivity-adjustment</property>
                                 <property name="digits">1</property>
                                 <property name="snap_to_ticks">1</property>
@@ -2513,7 +2513,7 @@ button or using the &lt;i&gt;Switch between positions for creating windows (e.g.
                               <object class="GtkSpinButton" id="vertical-friction">
                                 <property name="width_chars">2</property>
                                 <property name="max_width_chars">2</property>
-                                <property name="text" translatable="yes">0,0</property>
+                                <property name="text">0,0</property>
                                 <property name="adjustment">vertical-friction-adjustment</property>
                                 <property name="digits">1</property>
                                 <property name="snap_to_ticks">1</property>
@@ -2578,7 +2578,7 @@ button or using the &lt;i&gt;Switch between positions for creating windows (e.g.
                 </child>
                 <child>
                   <object class="GtkButton" id="about_version_copy_button">
-                    <property name="label">Copy to Clipboard</property>
+                    <property name="label" translatable="yes">Copy to Clipboard</property>
                     <property name="tooltip_text" translatable="yes">Copies PaperWM version information to clipboard</property>
                     <style>
                       <class name="suggested-action" />

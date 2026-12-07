@@ -12,7 +12,7 @@ import * as KeybindingsPane from './prefsKeybinding.js';
 // eslint-disable-next-line no-unused-vars
 import * as WinpropsPane from './winpropsPane.js';
 
-const _ = s => s;
+import { gettext as _ } from './prefsI18n.js';
 
 export default class PaperWMPrefs extends ExtensionPreferences {
     fillPreferencesWindow(window) {
@@ -621,7 +621,7 @@ class SettingsWidget {
             'document-open-symbolic',
             {
                 action: Gtk.FileChooserAction.OPEN,
-                title: 'Select workspace background',
+                title: _('Select workspace background'),
                 filter: this._backgroundFilter,
                 select_multiple: false,
                 modal: true,
@@ -630,7 +630,7 @@ class SettingsWidget {
         );
         const clearBackground = new Gtk.Button({
             icon_name: 'edit-clear-symbolic',
-            tooltip_text: 'Clear workspace background',
+            tooltip_text: _('Clear workspace background'),
             sensitive: settings.get_string('background') !== '',
         });
         backgroundBox.append(background);
@@ -647,7 +647,7 @@ class SettingsWidget {
             'folder-open-symbolic',
             {
                 action: Gtk.FileChooserAction.SELECT_FOLDER,
-                title: 'Select workspace directory',
+                title: _('Select workspace directory'),
                 select_multiple: false,
                 modal: true,
                 transient_for: this.window.get_root(),
@@ -655,18 +655,18 @@ class SettingsWidget {
         );
         const clearDirectory = new Gtk.Button({
             icon_name: 'edit-clear-symbolic',
-            tooltip_text: 'Clear workspace directory',
+            tooltip_text: _('Clear workspace directory'),
             sensitive: settings.get_string('directory') !== '',
         });
         directoryBox.append(directoryChooser);
         directoryBox.append(clearDirectory);
 
-        list.append(this.createRow('Name', nameEntry));
-        list.append(this.createRow('Color', colorButton));
-        list.append(this.createRow('Background', backgroundBox));
-        list.append(this.createRow('Hide Gnome Top Bar', hideTopBarSwitch));
-        list.append(this.createRow('Hide Window Position Bar', hidePositionBarSwitch));
-        list.append(this.createRow('Directory', directoryBox));
+        list.append(this.createRow(_('Name'), nameEntry));
+        list.append(this.createRow(_('Color'), colorButton));
+        list.append(this.createRow(_('Background'), backgroundBox));
+        list.append(this.createRow(_('Hide Gnome Top Bar'), hideTopBarSwitch));
+        list.append(this.createRow(_('Hide Window Position Bar'), hidePositionBarSwitch));
+        list.append(this.createRow(_('Directory'), directoryBox));
 
         const rgba = new Gdk.RGBA();
         let color = settings.get_string('color');
@@ -779,15 +779,15 @@ class SettingsWidget {
 
         this.syncStringSetting(settings, key, path => {
             buttonIcon.visible = path !== '';
-            buttonLabel.label = path === '' ? '(None)' : GLib.filename_display_basename(path);
+            buttonLabel.label = path === '' ? _('(None)') : GLib.filename_display_basename(path);
         });
         button.connect('clicked', () => {
             const chooser = new Gtk.FileChooserDialog(properties);
             let path = settings.get_string(key);
             if (path !== '')
                 chooser.set_file(Gio.File.new_for_path(path));
-            chooser.add_button('Open', Gtk.ResponseType.OK);
-            chooser.add_button('Cancel', Gtk.ResponseType.CANCEL);
+            chooser.add_button(_('Open'), Gtk.ResponseType.OK);
+            chooser.add_button(_('Cancel'), Gtk.ResponseType.CANCEL);
             chooser.connect('response', (dialog, response) => {
                 if (response === Gtk.ResponseType.OK) {
                     settings.set_string(key, chooser.get_file().get_path());

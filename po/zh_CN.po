@@ -1,0 +1,1069 @@
+# Simplified Chinese translations for PaperWM preferences.
+msgid ""
+msgstr ""
+"Project-Id-Version: PaperWM\n"
+"PO-Revision-Date: 2026-12-07 17:17+0800\n"
+"Last-Translator: GiftedScout <202799475+GiftedScout@users.noreply.github.com>\n"
+"Language-Team: Simplified Chinese\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: Settings.ui:130
+msgid "General"
+msgstr "通用"
+
+#: Settings.ui:149
+msgid "Settings"
+msgstr "设置"
+
+#: Settings.ui:178
+msgid "Sets the position when creating/inserting new tiled windows, e.g. to the right/left of the current window, or at the start/end of all tiled windows."
+msgstr "设置打开或插入平铺窗口的位置，例如当前窗口左侧或右侧，也可以放在所有平铺窗口的开头或末尾。"
+
+#: Settings.ui:180
+msgid "Position when creating new windows"
+msgstr "新窗口打开位置"
+
+#: Settings.ui:194
+msgid "To Right"
+msgstr "右侧"
+
+#: Settings.ui:195
+msgid "To Left"
+msgstr "左侧"
+
+#: Settings.ui:196
+msgid "At Start"
+msgstr "开头"
+
+#: Settings.ui:197
+msgid "At End"
+msgstr "末尾"
+
+#: Settings.ui:216
+msgid "Sets default focus mode used in workspaces"
+msgstr "设置各工作区使用的默认焦点模式。"
+
+#: Settings.ui:226
+msgid "Default <i>window focus mode</i> for workspaces"
+msgstr "工作区的默认<i>窗口焦点模式</i>"
+
+#: Settings.ui:241
+msgid "Default"
+msgstr "默认"
+
+#: Settings.ui:242
+msgid "Center"
+msgstr "居中"
+
+#: Settings.ui:243
+msgid "Edge"
+msgstr "靠边"
+
+#: Settings.ui:267
+msgid "Show scratch windows in overview"
+msgstr "在概览中显示暂存窗口"
+
+#: Settings.ui:281
+msgid "Always"
+msgstr "始终"
+
+#: Settings.ui:282
+msgid "Only"
+msgstr "仅显示暂存窗口"
+
+#: Settings.ui:283
+msgid "Never"
+msgstr "从不"
+
+#: Settings.ui:310
+msgid "Enables PaperWM's Window Position Bar (colored bar overlay on the Gnome topbar)"
+msgstr "启用 PaperWM 窗口位置条，即叠加在 GNOME 顶栏的彩色条。"
+
+#: Settings.ui:312
+msgid "Enable Window Position Bar"
+msgstr "启用窗口位置条"
+
+#: Settings.ui:339
+msgid "Replaces PaperWM's workspace indicator with the Gnome Workspace Indicator Pill (introduced in Gnome 45)"
+msgstr "用 GNOME 45 引入的胶囊形工作区指示器替换 PaperWM 工作区指示器。"
+
+#: Settings.ui:349
+msgid "Enable Gnome Workspace Indicator Pill"
+msgstr "启用 GNOME 胶囊形工作区指示器"
+
+#: Settings.ui:375
+msgid "Touchpad Gestures"
+msgstr "触控板手势"
+
+#: Settings.ui:396
+msgid "Enables / disables PaperWM gestures. Disabling this restores Gnome's default touchpad gestures."
+msgstr "开启 PaperWM 手势。关闭后恢复 GNOME 默认触控板手势。"
+
+#: Settings.ui:406
+msgid "Enable Touchpad Gestures"
+msgstr "启用触控板手势"
+
+#: Settings.ui:434
+msgid "Sets the number of fingers used for moving the tiling viewport (windows) left/right."
+msgstr "设置向左或向右滚动平铺窗口视图所用的手指数。"
+
+#: Settings.ui:444
+msgid "Swipe tiling windows <i>(swipe left/right)</i>"
+msgstr "滚动平铺窗口<i>（左右滑动）</i>"
+
+#: Settings.ui:459 Settings.ui:501 KeybindingsComboRow.ui:20 prefsKeybinding.js:268 prefsKeybinding.js:368
+msgid "Disabled"
+msgstr "已禁用"
+
+#: Settings.ui:460 Settings.ui:502
+msgid "3 Fingers"
+msgstr "三指"
+
+#: Settings.ui:461 Settings.ui:503
+msgid "4 Fingers"
+msgstr "四指"
+
+#: Settings.ui:476
+msgid "Sets the number of fingers used for PaperWM workspace stack view."
+msgstr "设置打开 PaperWM 堆叠式工作区视图所用的手指数。"
+
+#: Settings.ui:486
+msgid "PaperWM workspace switching <i>(swipe down)</i>"
+msgstr "切换 PaperWM 工作区<i>（向下滑动）</i>"
+
+#: Settings.ui:517
+msgid "Border | Gaps | Margins"
+msgstr "边框、间距与边距"
+
+#: Settings.ui:538
+msgid "The size / thickness of the selected/focused window border"
+msgstr "设置当前选中窗口的边框厚度。"
+
+#: Settings.ui:548
+msgid "Selected window border size (px)"
+msgstr "选中窗口边框厚度（像素）"
+
+#: Settings.ui:581
+msgid "The pixel size of border-radius for top corners"
+msgstr "设置窗口上方两个圆角的半径。"
+
+#: Settings.ui:591
+msgid "Selected window border-radius for top corners (px)"
+msgstr "选中窗口上方圆角半径（像素）"
+
+#: Settings.ui:624
+msgid "The pixel size of border radius for bottom corners"
+msgstr "设置窗口下方两个圆角的半径。"
+
+#: Settings.ui:634
+msgid "Selected window border-radius for bottom corners (px)"
+msgstr "选中窗口下方圆角半径（像素）"
+
+#: Settings.ui:677
+msgid "Gap between windows"
+msgstr "窗口间距"
+
+#: Settings.ui:710
+msgid "The minimum margin to the left and right monitor edge"
+msgstr "窗口与显示器左右边缘的最小距离。"
+
+#: Settings.ui:720
+msgid "Horizontal margin"
+msgstr "左右边距"
+
+#: Settings.ui:763
+msgid "Top margin"
+msgstr "顶部边距"
+
+#: Settings.ui:806
+msgid "Bottom margin"
+msgstr "底部边距"
+
+#: Settings.ui:837
+msgid "Semicolon separated values of \"useful window widths\" that will be cycled through. Values types can be either percentage (of available screen width), e.g. \"50%\" or pixel values, e.g. \"500px\". Mixed value types are not supported."
+msgstr "用英文分号分隔可循环切换的窗口宽度。可使用可用宽度的百分比（如 50%）或像素值（如 500px），列表内须统一单位。"
+
+#: Settings.ui:850
+msgid "Useful window widths"
+msgstr "窗口宽度预设"
+
+#: Settings.ui:867 Settings.ui:921
+msgid "reset"
+msgstr "重置"
+
+#: Settings.ui:868
+msgid "Resets width values to the default PaperWM width values"
+msgstr "恢复 PaperWM 的默认窗口宽度预设。"
+
+#: Settings.ui:891
+msgid "Semicolon separated values of \"useful window heights\" that will be cycled through. Values types can be either percentage (of available screen width), e.g. \"50%\" or pixel values, e.g. \"500px\". Mixed value types are not supported."
+msgstr "用英文分号分隔可循环切换的窗口高度。可使用可用高度的百分比（如 50%）或像素值（如 500px），列表内须统一单位。"
+
+#: Settings.ui:904
+msgid "Useful window heights"
+msgstr "窗口高度预设"
+
+#: Settings.ui:922
+msgid "Resets height values to the default PaperWM height values"
+msgstr "恢复 PaperWM 的默认窗口高度预设。"
+
+#: Settings.ui:952 prefsKeybinding.js:15
+msgid "Workspaces"
+msgstr "工作区"
+
+#: Settings.ui:967
+msgid "All workspaces"
+msgstr "所有工作区"
+
+#: Settings.ui:997
+msgid "Use default GNOME Shell background"
+msgstr "使用 GNOME Shell 默认背景"
+
+#: Settings.ui:1017
+msgid "Launch gnome background picker"
+msgstr "打开 GNOME 背景选择器。"
+
+#: Settings.ui:1033
+msgid "Resets workspace names to default."
+msgstr "恢复各工作区的默认名称。"
+
+#: Settings.ui:1046
+msgid "Reset workspace names"
+msgstr "重置工作区名称"
+
+#: Settings.ui:1076
+msgid "Per workspace"
+msgstr "单个工作区"
+
+#: Settings.ui:1106
+msgid "Configure workspace"
+msgstr "配置工作区"
+
+#: Settings.ui:1164
+msgid "Keybindings"
+msgstr "快捷键"
+
+#: Settings.ui:1175
+msgid "Winprops"
+msgstr "窗口规则"
+
+#: Settings.ui:1186
+msgid "Advanced"
+msgstr "高级"
+
+#: Settings.ui:1205
+msgid "Animation | Visual Settings"
+msgstr "动画与显示设置"
+
+#: Settings.ui:1226
+msgid "Sets the duration of PaperWM animated transitions (e.g. switching windows, workspaces etc.). Lower values result in faster transitions."
+msgstr "设置切换窗口、工作区等操作的过渡时间。数值越小，切换越快。"
+
+#: Settings.ui:1236
+msgid "Animation / transition time (seconds)"
+msgstr "动画过渡时间（秒）"
+
+#: Settings.ui:1271
+msgid "Sets the drift speed (px/ms) when using \"drifting view to the left/right\" keybinds."
+msgstr "设置使用左右滚动视图快捷键时的速度。"
+
+#: Settings.ui:1281
+msgid "Drift speed (px/ms) when using \"viewport drift\" keybinds"
+msgstr "使用快捷键滚动视图的速度（像素/毫秒）"
+
+#: Settings.ui:1315
+msgid "Sets the drift speed (px/ms) when mouse is at edge of montior when dragging windows."
+msgstr "设置拖动窗口到显示器边缘时的视图滚动速度。"
+
+#: Settings.ui:1325
+msgid "Drift speed (px/ms) when dragging windows (at edge)"
+msgstr "拖动窗口到边缘时的滚动速度（像素/毫秒）"
+
+#: Settings.ui:1359
+msgid "Disables PaperWM's ability to style the Gnome TopBar"
+msgstr "允许 PaperWM 修改 GNOME 顶栏样式。"
+
+#: Settings.ui:1369
+msgid "Enable Top Bar styling <i>(required for Window Position Bar)</i>"
+msgstr "启用顶栏样式<i>（窗口位置条需要此选项）</i>"
+
+#: Settings.ui:1397
+msgid "Shows/hides the focus mode icon in TopBar"
+msgstr "控制是否在顶栏显示焦点模式图标。"
+
+#: Settings.ui:1407
+msgid "Show focus mode icon"
+msgstr "显示焦点模式图标"
+
+#: Settings.ui:1435
+msgid "Shows/hides the open window position icon in TopBar"
+msgstr "控制是否在顶栏显示新窗口打开位置图标。"
+
+#: Settings.ui:1445
+msgid "Show open window position icon"
+msgstr "显示新窗口打开位置图标"
+
+#: Settings.ui:1473
+msgid "Sets the animation when exiting GNOME overview and ensuring selected window is in view"
+msgstr "设置退出 GNOME 概览并将选中窗口移入视野时的动画。"
+
+#: Settings.ui:1483
+msgid "GNOME overview exit <i>select window</i> animation "
+msgstr "退出 GNOME 概览时的<i>窗口选中</i>动画"
+
+#: Settings.ui:1498
+msgid "None"
+msgstr "无"
+
+#: Settings.ui:1499
+msgid "Translate"
+msgstr "平移"
+
+#: Settings.ui:1500
+msgid "Fade"
+msgstr "淡入淡出"
+
+#: Settings.ui:1515
+msgid "Sets the minimum number of windows for each row in Gnome overview. Increasing this can make Gnome overview appear more like the current tiling layout."
+msgstr "设置 GNOME 概览中每行最少显示多少个窗口。提高此值可使概览更接近当前的平铺布局。"
+
+#: Settings.ui:1525
+msgid "<i>Minimum</i> number of windows per GNOME overview row"
+msgstr "GNOME 概览每行<i>最少</i>窗口数"
+
+#: Settings.ui:1559
+msgid "Sets the opacity [5-255] of the dimming/shade used on non-selected windows during mini-map navigation."
+msgstr "设置通过缩略图导航时，未选中窗口上遮罩的不透明度（5–255）。"
+
+#: Settings.ui:1569
+msgid "Dimming opacity of windows during mini-map navigation"
+msgstr "缩略图导航时未选中窗口的遮罩不透明度"
+
+#: Settings.ui:1602
+msgid "Tiling Edge Preview Settings"
+msgstr "平铺边缘预览设置"
+
+#: Settings.ui:1623
+msgid "Enables tiling edge previews"
+msgstr "在屏幕边缘显示平铺窗口的预览。"
+
+#: Settings.ui:1633
+msgid "Enable tiling edge previews"
+msgstr "启用平铺边缘预览"
+
+#: Settings.ui:1661
+msgid "Controls the \"size\" of tiling edge window previews, as compared to their actual window size (e.g. \"15\" corresponds to an edge preview size being approximately 15% of the actual window size)"
+msgstr "设置边缘预览相对于实际窗口的尺寸比例。例如，15 表示约为原窗口尺寸的 15%。"
+
+#: Settings.ui:1671
+msgid "Tiling edge preview scale (%)"
+msgstr "平铺边缘预览缩放比例（%）"
+
+#: Settings.ui:1705
+msgid "Enables activating edge window by mouse click"
+msgstr "点击边缘预览以激活对应窗口。"
+
+#: Settings.ui:1715
+msgid "Click to activate edge window"
+msgstr "点击边缘预览以激活窗口"
+
+#: Settings.ui:1743
+msgid "Enables activating edge window by hover timeout"
+msgstr "在边缘预览上悬停一段时间后激活对应窗口。"
+
+#: Settings.ui:1753
+msgid "Hover to activate edge window"
+msgstr "悬停在边缘预览上以激活窗口"
+
+#: Settings.ui:1781
+msgid "Sets the timeout before activating window (milliseconds)"
+msgstr "设置激活窗口前的等待时间。"
+
+#: Settings.ui:1791
+msgid "Hover timeout (milliseconds)"
+msgstr "悬停等待时间（毫秒）"
+
+#: Settings.ui:1825
+msgid "Enables the continual activation of windows if pointer is still at edge of monitor"
+msgstr "指针停留在显示器边缘时，连续激活后续窗口。"
+
+#: Settings.ui:1835
+msgid "<i>Continual </i> edge window activation on hover"
+msgstr "在边缘悬停时<i>连续</i>激活窗口"
+
+#: Settings.ui:1862
+msgid "PaperWM Component Size Settings"
+msgstr "PaperWM 组件大小"
+
+#: Settings.ui:1883
+msgid "Controls the \"size\" of mini-map tiles (as shown during window navigation keybinds), as compared to their actual window size (e.g. \"15\" corresponds to a mini-map tile size being approximately 15% of the actual window size)"
+msgstr "设置用快捷键进行窗口导航时，缩略图相对于实际窗口的大小。例如，15 表示约为原窗口尺寸的 15%。"
+
+#: Settings.ui:1893
+msgid "Mini-map scale (%) <i>(0 hides Mini-map)</i>"
+msgstr "导航缩略图比例（%）<i>（0 为隐藏）</i>"
+
+#: Settings.ui:1927
+msgid "Controls the \"size\" of window switcher previews (e.g. Super+Tab switcher), as compared to their actual window size (e.g. \"15\" corresponds to an edge preview size being approximately 15% of the actual window size)"
+msgstr "设置窗口切换器（例如 Super+Tab）中的预览相对于实际窗口的大小。例如，15 表示约为原窗口尺寸的 15%。"
+
+#: Settings.ui:1937
+msgid "Window-switcher preview scale (%)"
+msgstr "窗口切换器预览比例（%）"
+
+#: Settings.ui:1971
+msgid "Controls the maximum window \"size\" of GNOME overview windows, as compared to their actual window size (e.g. \"95\" corresponds to an edge preview size being approximately 95% of the actual window size)"
+msgstr "设置 GNOME 概览中窗口预览相对于实际窗口的最大尺寸。例如，95 表示约为原窗口尺寸的 95%。"
+
+#: Settings.ui:1981
+msgid "<i>Maximum</i> window scale (%) of GNOME overview windows"
+msgstr "GNOME 概览窗口<i>最大</i>比例（%）"
+
+#: Settings.ui:2014
+msgid "Other Settings"
+msgstr "其他设置"
+
+#: Settings.ui:2035
+msgid "Shows/hides the workspace indicator element in Topbar"
+msgstr "控制是否在顶栏显示工作区指示器。"
+
+#: Settings.ui:2045
+msgid "Show workspace indicator"
+msgstr "显示工作区指示器"
+
+#: Settings.ui:2073
+msgid "Sets the percentage of workspace width the \"window maximize horizontally\" function (default keybind Super+F) uses."
+msgstr "设置按 Super+F 横向最大化时，使用工作区宽度的百分比。"
+
+#: Settings.ui:2083
+msgid "Maximised horizontal width"
+msgstr "横向最大化宽度（%）"
+
+#: Settings.ui:2125
+msgid "Enables handling maximize events (like double clicking the header bar) by stretching window width but not going out of the tiling margins"
+msgstr "当双击标题栏等操作触发最大化时，加宽窗口并保留平铺边距。"
+
+#: Settings.ui:2127
+msgid "Maximize within tiling"
+msgstr "在平铺范围内最大化"
+
+#: Settings.ui:2162
+msgid "Enables mouse scrolling on Top Bar to switch window (left/right)"
+msgstr "在顶栏滚动鼠标以向左或向右切换窗口。"
+
+#: Settings.ui:2164
+msgid "Mouse scrolling on Top Bar switches window (left/right)"
+msgstr "在顶栏滚动以切换窗口"
+
+#: Settings.ui:2201
+msgid ""
+"Availble options for the <i>open window position</i> button. \n"
+"\n"
+"Selected options will be cycled through when clicking the\n"
+"button or using the <i>Switch between positions for creating windows (e.g. right, left)</i> shortcut.\n"
+"                                "
+msgstr "<i>新窗口打开位置</i>按钮的可选位置。点击按钮或使用<i>切换新窗口打开位置</i>快捷键，可在已勾选的位置之间循环。"
+
+#: Settings.ui:2238
+msgid "RIGHT"
+msgstr "右侧"
+
+#: Settings.ui:2258
+msgid "LEFT"
+msgstr "左侧"
+
+#: Settings.ui:2278
+msgid "DOWN"
+msgstr "下方"
+
+#: Settings.ui:2298
+msgid "UP"
+msgstr "上方"
+
+#: Settings.ui:2318
+msgid "START"
+msgstr "开头"
+
+#: Settings.ui:2338
+msgid "END"
+msgstr "末尾"
+
+#: Settings.ui:2370
+msgid "Three-finger Swipe Sensitivity"
+msgstr "三指滑动灵敏度"
+
+#: Settings.ui:2401
+msgid "Horizontal sensitivity"
+msgstr "横向灵敏度"
+
+#: Settings.ui:2431
+msgid "Horizontal friction"
+msgstr "横向摩擦系数"
+
+#: Settings.ui:2476
+msgid "Vertical sensitivity"
+msgstr "纵向灵敏度"
+
+#: Settings.ui:2504
+msgid "Vertical friction"
+msgstr "纵向摩擦系数"
+
+#: Settings.ui:2542
+msgid "About"
+msgstr "关于"
+
+#: Settings.ui:2563
+msgid "PaperWM Version Information"
+msgstr "PaperWM 版本信息"
+
+#: Settings.ui:2581
+msgid "Copy to Clipboard"
+msgstr "复制到剪贴板"
+
+#: Settings.ui:2582
+msgid "Copies PaperWM version information to clipboard"
+msgstr "将 PaperWM 版本信息复制到剪贴板。"
+
+#: KeybindingsComboRow.ui:26
+msgid "Conflicts"
+msgstr "快捷键冲突"
+
+#: KeybindingsComboRow.ui:41
+msgid "Remove shortcut"
+msgstr "移除快捷键"
+
+#: KeybindingsComboRow.ui:62
+msgid "<i>Add shortcut…</i>"
+msgstr "<i>添加快捷键…</i>"
+
+#: KeybindingsComboRow.ui:72
+msgid "Enter keyboard shortcut, <b>Backspace</b> to delete or <b>Esc</b> to cancel"
+msgstr "输入快捷键，按 <b>Backspace</b> 删除，或按 <b>Esc</b> 取消"
+
+#: KeybindingsComboRow.ui:92
+msgid "Conflicts:"
+msgstr "冲突的操作："
+
+#: KeybindingsRow.ui:82
+msgid "Reset"
+msgstr "重置"
+
+#: KeybindingsRow.ui:97
+msgid "Add shortcut…"
+msgstr "添加快捷键…"
+
+#: WinpropsPane.ui:22
+msgid "Add Winprop"
+msgstr "添加窗口规则"
+
+#: WinpropsPane.ui:36
+msgid "<i>Winprops allow setting window properties to be applied to new windows</i>"
+msgstr "<i>窗口规则可自动将指定属性应用于新窗口。</i>"
+
+#: WinpropsRow.ui:72
+msgid "Window class value used to identify windows to have this winprop applied.  Can be a <b>string</b> or <b>javascript regex expression literal</b>, e.g. <b>/.*terminal.*/i</b> would match on any value that contains the word <b>terminal</b> (case-insensitive)."
+msgstr "用窗口类匹配要应用规则的窗口。支持<b>字符串</b>或 <b>JavaScript 正则表达式字面量</b>，例如 <b>/.*terminal.*/i</b> 匹配含有 terminal 的窗口类，忽略大小写。"
+
+#: WinpropsRow.ui:77
+msgid "wm_class"
+msgstr "窗口类（wm_class）"
+
+#: WinpropsRow.ui:105
+msgid "Window title value used to identify windows to have this winprop applied.  Can be a <b>string</b> or <b>javascript regex expression literal</b>, e.g. <b>/.*terminal.*/i</b> would match on any value that contains the word <b>terminal</b> (case-insensitive)."
+msgstr "用窗口标题匹配要应用规则的窗口。支持<b>字符串</b>或 <b>JavaScript 正则表达式字面量</b>，例如 <b>/.*terminal.*/i</b> 匹配含有 terminal 的窗口标题，忽略大小写。"
+
+#: WinpropsRow.ui:110
+msgid "title"
+msgstr "窗口标题"
+
+#: WinpropsRow.ui:142
+msgid "Open on scratch layer"
+msgstr "在浮动暂存层打开"
+
+#: WinpropsRow.ui:168
+msgid "Preferred width.  Can be a percent value (e.g. <i>50%</i>) or pixel value (e.g. <i>500px</i>). <i>Note: this property is ignored for windows opened on the scratch layer.</i>"
+msgstr "可用百分比（如 <i>50%</i>）或像素（如 <i>500px</i>）指定首选宽度。<i>此设置不适用于在浮动暂存层打开的窗口。</i>"
+
+#: WinpropsRow.ui:174
+msgid "Preferred width <i>(with <b>%</b> or <b>px</b> unit)</i>"
+msgstr "首选宽度<i>（单位为 <b>%</b> 或 <b>px</b>）</i>"
+
+#: WinpropsRow.ui:207
+msgid "Insert into workspace"
+msgstr "插入工作区"
+
+#: WinpropsRow.ui:241
+msgid "Focus window after inserting into workspace"
+msgstr "插入工作区后聚焦窗口"
+
+#: WinpropsRow.ui:263
+msgid "Delete"
+msgstr "删除"
+
+#: prefs.js:624
+msgid "Select workspace background"
+msgstr "选择工作区背景"
+
+#: prefs.js:633
+msgid "Clear workspace background"
+msgstr "清除工作区背景"
+
+#: prefs.js:650
+msgid "Select workspace directory"
+msgstr "选择工作区目录"
+
+#: prefs.js:658
+msgid "Clear workspace directory"
+msgstr "清除工作区目录"
+
+#: prefs.js:664
+msgid "Name"
+msgstr "名称"
+
+#: prefs.js:665
+msgid "Color"
+msgstr "颜色"
+
+#: prefs.js:666
+msgid "Background"
+msgstr "背景"
+
+#: prefs.js:667
+msgid "Hide Gnome Top Bar"
+msgstr "隐藏 GNOME 顶栏"
+
+#: prefs.js:668
+msgid "Hide Window Position Bar"
+msgstr "隐藏窗口位置条"
+
+#: prefs.js:669
+msgid "Directory"
+msgstr "目录"
+
+#: prefs.js:782
+msgid "(None)"
+msgstr "（无）"
+
+#: prefs.js:789
+msgid "Open"
+msgstr "打开"
+
+#: prefs.js:790
+msgid "Cancel"
+msgstr "取消"
+
+#: prefsKeybinding.js:14
+msgid "Windows"
+msgstr "窗口"
+
+#: prefsKeybinding.js:16
+msgid "Monitors"
+msgstr "显示器"
+
+#: prefsKeybinding.js:17
+msgid "Scratch layer"
+msgstr "浮动暂存层"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:9
+msgid "Open new window"
+msgstr "打开新窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:14
+msgid "Switch to previously active window"
+msgstr "切换到上次活动的窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:18
+msgid "Switch to previously active window, backward order"
+msgstr "按反向顺序切换到上次活动的窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:23
+msgid "Switch to previously active scratch window"
+msgstr "切换到上次活动的暂存窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:27
+msgid "Switch to previously active scratch window, backward order"
+msgstr "按反向顺序切换到上次活动的暂存窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:32
+msgid "Switch to previously active workspace"
+msgstr "切换到上次活动的工作区"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:36
+msgid "Switch to the previously active workspace, backward order"
+msgstr "按反向顺序切换到上次活动的工作区"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:41
+msgid "Move the active window to the previously active workspace"
+msgstr "将活动窗口移到上次活动的工作区"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:45
+msgid "Move the active window to the previously active workspace, backward order"
+msgstr "按反向顺序将活动窗口移到上次活动的工作区"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:50
+msgid "Switch to workspace below (ws only from current monitor)"
+msgstr "切换到下方工作区（当前显示器）"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:55
+msgid "Switch to workspace above (ws only from current monitor)"
+msgstr "切换到上方工作区（当前显示器）"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:60
+msgid "Switch to workspace below (ws from all monitors)"
+msgstr "切换到下方工作区（所有显示器）"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:65
+msgid "Switch to workspace above (ws from all monitors)"
+msgstr "切换到上方工作区（所有显示器）"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:70
+msgid "Move window one workspace down"
+msgstr "将窗口移到下方工作区"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:74
+msgid "Move window one workspace up"
+msgstr "将窗口移到上方工作区"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:79
+msgid "Toggle the Top Bar and Window Position Bar on current workspace"
+msgstr "切换当前工作区的顶栏和窗口位置条"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:83
+msgid "Toggle the Top Bar on current workspace"
+msgstr "切换当前工作区的顶栏"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:87
+msgid "Toggle the Window Position Bar on current workspace"
+msgstr "切换当前工作区的窗口位置条"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:92
+msgid "Move the active window to the right monitor"
+msgstr "将活动窗口移到右侧显示器"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:96
+msgid "Move the active window to the left monitor"
+msgstr "将活动窗口移到左侧显示器"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:100
+msgid "Move the active window to the above monitor"
+msgstr "将活动窗口移到上方显示器"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:104
+msgid "Move the active window to the below monitor"
+msgstr "将活动窗口移到下方显示器"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:109
+msgid "Switch to the right monitor"
+msgstr "切换到右侧显示器"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:113
+msgid "Switch to the left monitor"
+msgstr "切换到左侧显示器"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:117
+msgid "Switch to the above monitor"
+msgstr "切换到上方显示器"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:121
+msgid "Switch to the below monitor"
+msgstr "切换到下方显示器"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:126
+msgid "Move workspace to monitor on the right"
+msgstr "将工作区移到右侧显示器"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:130
+msgid "Move workspace to monitor on the left"
+msgstr "将工作区移到左侧显示器"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:134
+msgid "Move workspace to monitor above"
+msgstr "将工作区移到上方显示器"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:138
+msgid "Move workspace to monitor below"
+msgstr "将工作区移到下方显示器"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:143
+msgid "Swap workspace with monitor to the right"
+msgstr "与右侧显示器交换工作区"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:147
+msgid "Swap workspace with monitor to the left"
+msgstr "与左侧显示器交换工作区"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:151
+msgid "Swap workspace with monitor above"
+msgstr "与上方显示器交换工作区"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:155
+msgid "Swap workspace with monitor below"
+msgstr "与下方显示器交换工作区"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:160
+msgid "Toggle the most recent scratch window"
+msgstr "切换最近的暂存窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:165
+msgid "Toggles the floating scratch layer"
+msgstr "显示或隐藏浮动暂存层"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:170
+msgid "Attach/detach the active window into the scratch layer"
+msgstr "将活动窗口移入或移出浮动暂存层"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:175
+msgid "Take the window, dropping it when finished navigating"
+msgstr "带上当前窗口，导航结束后放下"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:180
+msgid "Switch between Window Focus Modes (e.g. default, center)"
+msgstr "切换窗口焦点模式（如默认、居中）"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:185
+msgid "Switch between positions for creating/dropping windows"
+msgstr "切换新窗口打开或放置的位置"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:189
+msgid "Create/drop windows to the right"
+msgstr "在右侧打开或放置窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:193
+msgid "Create/drop windows to the left"
+msgstr "在左侧打开或放置窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:197
+msgid "Create/drop windows in vertical stack (down)"
+msgstr "在当前列下方打开或放置窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:201
+msgid "Create/drop windows in vertical stack (up)"
+msgstr "在当前列上方打开或放置窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:205
+msgid "Create/drop windows at start position"
+msgstr "在开头打开或放置窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:209
+msgid "Create/drop windows at end position"
+msgstr "在末尾打开或放置窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:214
+msgid "Switch to the next window"
+msgstr "切换到下一个窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:218
+msgid "Switch to the previous window"
+msgstr "切换到上一个窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:222
+msgid "Switch to the right window"
+msgstr "切换到右侧窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:226
+msgid "Switch to the left window"
+msgstr "切换到左侧窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:231
+msgid "Drift tiling viewport to the left"
+msgstr "向左滚动平铺视图"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:235
+msgid "Drift tiling viewport to the right"
+msgstr "向右滚动平铺视图"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:240
+msgid "Switch to the window above"
+msgstr "切换到上方窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:244
+msgid "Switch to the window below"
+msgstr "切换到下方窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:249
+msgid "Switch to the next window (with wrap-around)"
+msgstr "循环切换到下一个窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:253
+msgid "Switch to the previous window (with wrap-around)"
+msgstr "循环切换到上一个窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:257
+msgid "Switch to the right window (with wrap-around)"
+msgstr "循环切换到右侧窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:261
+msgid "Switch to the left window (with wrap-around)"
+msgstr "循环切换到左侧窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:265
+msgid "Switch to the window above (with wrap-around)"
+msgstr "循环切换到上方窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:269
+msgid "Switch to the window below (with wrap-around)"
+msgstr "循环切换到下方窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:274
+msgid "Switch to window or monitor to the right"
+msgstr "切换到右侧窗口或显示器"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:278
+msgid "Switch to window or monitor to the left"
+msgstr "切换到左侧窗口或显示器"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:282
+msgid "Switch to window or monitor above"
+msgstr "切换到上方窗口或显示器"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:286
+msgid "Switch to window or monitor below"
+msgstr "切换到下方窗口或显示器"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:290
+msgid "Switch to window or workspace above"
+msgstr "切换到上方窗口或工作区"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:294
+msgid "Switch to window or workspace below"
+msgstr "切换到下方窗口或工作区"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:299
+msgid "Switch to the first window"
+msgstr "切换到第一个窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:304
+msgid "Switch to the second window"
+msgstr "切换到第二个窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:308
+msgid "Switch to the third window"
+msgstr "切换到第三个窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:312
+msgid "Switch to the fourth window"
+msgstr "切换到第四个窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:316
+msgid "Switch to the fifth window"
+msgstr "切换到第五个窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:320
+msgid "Switch to the sixth window"
+msgstr "切换到第六个窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:324
+msgid "Switch to the seventh window"
+msgstr "切换到第七个窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:328
+msgid "Switch to the eighth window"
+msgstr "切换到第八个窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:332
+msgid "Switch to the ninth window"
+msgstr "切换到第九个窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:336
+msgid "Switch to the tenth window"
+msgstr "切换到第十个窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:340
+msgid "Switch to the eleventh window"
+msgstr "切换到第十一个窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:345
+msgid "Switch to the last window"
+msgstr "切换到最后一个窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:350
+msgid "Move the active window to the right"
+msgstr "将活动窗口右移"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:354
+msgid "Move the active window to the left"
+msgstr "将活动窗口左移"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:358
+msgid "Move the active window up"
+msgstr "将活动窗口上移"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:362
+msgid "Move the active window down"
+msgstr "将活动窗口下移"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:367
+msgid "Consume window into the active column"
+msgstr "将相邻窗口并入当前列"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:371
+msgid "Expel the bottom window into its own column"
+msgstr "将列底部的窗口移到独立列"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:375
+msgid "Expel the active window into its own column"
+msgstr "将活动窗口移到独立列"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:380
+msgid "Increment window height"
+msgstr "增加窗口高度"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:385
+msgid "Decrement window height"
+msgstr "减小窗口高度"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:390
+msgid "Increment window width"
+msgstr "增加窗口宽度"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:395
+msgid "Decrement window width"
+msgstr "减小窗口宽度"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:400
+msgid "Cycle through useful window widths"
+msgstr "循环切换窗口宽度预设"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:405
+msgid "Cycle through useful window widths backwards"
+msgstr "反向循环切换窗口宽度预设"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:410
+msgid "Cycle through useful window heights"
+msgstr "循环切换窗口高度预设"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:415
+msgid "Cycle through useful window heights backwards"
+msgstr "反向循环切换窗口高度预设"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:420
+msgid "Center window horizontally"
+msgstr "水平居中窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:425
+msgid "Center window vertically (non-tiled window)"
+msgstr "垂直居中窗口（非平铺窗口）"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:430
+msgid "Center window"
+msgstr "居中窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:435
+msgid "Maximize the width of the active window"
+msgstr "横向最大化活动窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:440
+msgid "Toggle fullscreen"
+msgstr "切换全屏"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:445
+msgid "Activate the window under mouse cursor"
+msgstr "激活鼠标指针下的窗口"
+
+#: schemas/org.gnome.shell.extensions.paperwm.gschema.xml:450
+msgid "Close the active window"
+msgstr "关闭活动窗口"

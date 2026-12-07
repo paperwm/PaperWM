@@ -4,6 +4,9 @@ TAGS
 # any generated extension zip
 paperwm@paperwm.github.com.zip
 
+# generated gettext catalogs
+/locale/*/LC_MESSAGES/*.mo
+
 # eslint support files
 node_modules/
 package.json
