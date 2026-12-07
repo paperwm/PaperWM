@@ -115,7 +115,7 @@ export class MoveGrab {
         this.signals.connect(this.actor, "button-release-event", this.end.bind(this));
         this.signals.connect(this.actor, "touch-event", (act, evt) => {
             if (evt.type() === Clutter.EventType.TOUCH_END) {
-                this.end();
+                this.end(act, evt);
             }
             else {
                 this.motion(act, evt);
@@ -196,18 +196,20 @@ export class MoveGrab {
             space.cloneContainer.x = x;
         }
 
-        let [sx, sy] = space.globalToScroll(gx, gy, { useTarget: true });
-
-        Tiling.spaces.forEach(space => {
-            this.signals.connect(space.background, "motion-event", this.spaceMotion.bind(this, space));
-        });
-        this.selectDndZone(space, sx, sy, single && onSame);
+        this.updateDndTarget(gx, gy, single && onSame);
     }
 
-    spaceMotion(space, _background, _event) {
-        let [gx, gy] = global.get_pointer();
-        let [sx, sy] = space.globalToScroll(gx, gy, { useTarget: true });
-        this.selectDndZone(space, sx, sy);
+    updateDndTarget(gx, gy, initial = false) {
+        // The drag dispatcher owns pointer input, so space backgrounds may not see motion.
+        const monitor = Utils.monitorAtPoint(gx, gy);
+        const space = Tiling.spaces.monitors.get(monitor);
+        if (!space) {
+            this.activateDndTarget(null);
+            return;
+        }
+
+        const [sx, sy] = space.globalToScroll(gx, gy, { useTarget: true });
+        this.selectDndZone(space, sx, sy, initial);
     }
 
     /** x,y in scroll cooridinates */
@@ -394,6 +396,7 @@ export class MoveGrab {
         let ty = clone.get_transition('y');
 
         if (this.dnd) {
+            this.updateDndTarget(gx, gy);
             if (tx) {
                 tx.set_to(gx - dx);
                 ty.set_to(gy - dy);
@@ -434,7 +437,7 @@ export class MoveGrab {
         }
     }
 
-    end() {
+    end(_actor, event) {
         grabbed = null;
         Utils.timeout_remove(dragDriftTimeout);
         console.debug("#grab", "end");
@@ -444,7 +447,10 @@ export class MoveGrab {
         let metaWindow = this.window;
         let actor = metaWindow.get_compositor_private();
         let clone = metaWindow.clone;
-        let [gx, gy] = global.get_pointer();
+        const [gx, gy] = event?.get_coords() ?? global.get_pointer();
+        if (clone && this.dnd) {
+            this.updateDndTarget(gx, gy);
+        }
 
         this.zoneActors.forEach(actor => actor.destroy());
         let params = {
@@ -584,6 +590,9 @@ export class MoveGrab {
 
     activateDndTarget(zone, first) {
         if (!zone) {
+            this.dndTargets.forEach(target => this.deactivateDndTarget(target));
+            this.dndTargets = [];
+            this.dndTarget = null;
             return;
         }
         const mkZoneActor = props => {
