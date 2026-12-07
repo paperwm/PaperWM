@@ -27,6 +27,8 @@ export let panelBox = Main.layoutManager.panelBox;
 export let menu, focusButton, openPositionButton;
 let openPrefs, screenSignals, signals, gsettings;
 let activeOpenWindowPositions;
+const externalScrollTargets = new Map();
+let externalScrollSyncId = 0;
 
 export function enable (extension) {
     activeOpenWindowPositions = [
@@ -135,9 +137,23 @@ export function enable (extension) {
     signals.connect(Main.overview, 'hiding', () => {
         fixStyle();
     });
+
+    signals.connect(Main.overview, 'showing', queueExternalScrollSync);
+    signals.connect(Main.overview, 'hidden', queueExternalScrollSync);
+    signals.connect(Main.layoutManager, 'monitors-changed', queueExternalScrollSync);
+    signals.connect(panelBox, 'notify::height', queueExternalScrollSync);
+    signals.connect(gsettings, 'changed::topbar-mouse-scroll-enable', queueExternalScrollSync);
+    queueExternalScrollSync();
 }
 
 export function disable() {
+    if (externalScrollSyncId) {
+        GLib.Source.remove(externalScrollSyncId);
+        externalScrollSyncId = 0;
+    }
+    for (const actor of externalScrollTargets.values())
+        destroyExternalScrollTarget(actor);
+    externalScrollTargets.clear();
     signals.destroy();
     signals = null;
     focusButton.destroy();
@@ -157,37 +173,104 @@ export function disable() {
     gsettings = null;
 }
 
+export function queueExternalScrollSync() {
+    if (signals && !externalScrollSyncId) {
+        externalScrollSyncId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+            externalScrollSyncId = 0;
+            syncExternalScrollTargets();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+}
+
+function destroyExternalScrollTarget(actor) {
+    Main.layoutManager.removeChrome(actor);
+    actor.destroy();
+}
+
+function externalScrollSpace(monitor) {
+    const space = Tiling.spaces?.monitors?.get(monitor);
+    if (!Settings.prefs.topbar_mouse_scroll_enable || Main.overview.visible || Tiling.inPreview ||
+        monitor === panelMonitor() || !space?.showPositionBar || space.length < 2 ||
+        space.selectedWindow?.fullscreen || !space.windowPositionBarBackdrop.get_parent())
+        return null;
+
+    return space;
+}
+
+function syncExternalScrollTargets() {
+    const layout = Main.layoutManager;
+    for (const [monitor, actor] of externalScrollTargets) {
+        if (!layout.monitors.includes(monitor) || !externalScrollSpace(monitor) || panelBox.height <= 0) {
+            destroyExternalScrollTarget(actor);
+            externalScrollTargets.delete(monitor);
+        }
+    }
+
+    for (const monitor of layout.monitors) {
+        if (!externalScrollSpace(monitor) || panelBox.height <= 0)
+            continue;
+
+        let actor = externalScrollTargets.get(monitor);
+        if (!actor) {
+            // The position bar is painted in the window group. Use Shell chrome
+            // to receive wheel events above that group on secondary monitors.
+            actor = new St.Widget({ name: 'paperwm-external-scroll-target', reactive: true });
+            actor.connect('scroll-event', (_actor, event) => {
+                const space = externalScrollSpace(monitor);
+                const direction = event.get_scroll_direction();
+                if (!space || (direction !== Clutter.ScrollDirection.UP && direction !== Clutter.ScrollDirection.DOWN))
+                    return Clutter.EVENT_PROPAGATE;
+
+                topBarScrollAction(event, space);
+                return Clutter.EVENT_STOP;
+            });
+            layout.addTopChrome(actor, { affectsStruts: false, trackFullscreen: true });
+            externalScrollTargets.set(monitor, actor);
+        }
+
+        // Leave the edges free for the workspace controls and screen-edge input.
+        const inset = Math.round(monitor.width / 4);
+        actor.set_position(monitor.x + inset, monitor.y);
+        actor.set_size(monitor.width - 2 * inset, panelBox.height);
+    }
+}
+
 /**
  * Action when mouse scrolling on topbar.
  * @param {Clutter.event} event
+ * @param {Tiling.Space} [space] - The space owning the window position bar.
  * @returns
  */
-export function topBarScrollAction(event) {
+export function topBarScrollAction(event, space = null) {
     if (!Settings.prefs.topbar_mouse_scroll_enable) {
         return Clutter.EVENT_PROPAGATE;
     }
 
-    // if topbar workspaceMenu (indicator) has pointer, exit
-    if (menu && menu.has_pointer) {
-        return Clutter.EVENT_PROPAGATE;
+    if (!space) {
+        // Keep GNOME and PaperWM's panel widgets free to handle their own input.
+        const pill = Main.panel?.statusArea?.activities;
+        if (menu?.has_pointer || pill?.has_pointer) {
+            return Clutter.EVENT_PROPAGATE;
+        }
+        space = Tiling.spaces?.activeSpace;
     }
-
-    // same check for gnome pill
-    const pill = Main.panel?.statusArea?.activities;
-    if (pill && pill.has_pointer) {
+    if (!space) {
         return Clutter.EVENT_PROPAGATE;
     }
 
     let direction = event.get_scroll_direction();
     switch (direction) {
     case Clutter.ScrollDirection.DOWN:
-        Tiling.spaces?.activeSpace.switchRight(false);
+        space.switchRight(false);
         break;
     case Clutter.ScrollDirection.UP:
-        Tiling.spaces?.activeSpace.switchLeft(false);
+        space.switchLeft(false);
         break;
+    default:
+        return Clutter.EVENT_PROPAGATE;
     }
-    const selected = Tiling.spaces?.activeSpace?.selectedWindow;
+    const selected = space.selectedWindow;
     if (selected) {
         let hasFocus = selected.has_focus();
         selected.foreach_transient(mw => {
