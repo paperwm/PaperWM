@@ -218,6 +218,7 @@ export function disable() {
     monitorChangeTimeout = null;
     Utils.timeout_remove(driftTimeout);
     driftTimeout = null;
+    clearStaleHideChecks();
 
     grabSignals.destroy();
     grabSignals = null;
@@ -660,7 +661,10 @@ export class Space extends Array {
         const callback = options?.callback;
 
         this._inLayout = true;
-        this.startAnimate();
+        // A layout doesn't move an already-placed fullscreen window, so don't
+        // hide it either: while hidden it loses pointer focus (eg. YouTube
+        // then hides its controls and cursor right after going fullscreen).
+        this.startAnimate({ keepPlacedFullscreen: true });
 
         let time = Settings.prefs.animation_time;
         let gap = Settings.prefs.window_gap;
@@ -1465,7 +1469,10 @@ export class Space extends Array {
         actor.set_clip(x, y, cw, ch);
     }
 
-    startAnimate() {
+    startAnimate(options = {}) {
+        const keepPlacedFullscreen = options.keepPlacedFullscreen ?? false;
+        // space targetX the windows will be at once this animation is done
+        const targetX = options.targetX ?? this.targetX;
         if (!this._isAnimating) {
             // Tracking the background fixes issue #80
             // It also let us activate window clones clicked during animation
@@ -1476,6 +1483,10 @@ export class Space extends Array {
         this.visible.forEach(w => {
             let actor = w.get_compositor_private();
             if (!actor)
+                return;
+            if (keepPlacedFullscreen && w.fullscreen &&
+                w === this.selectedWindow && actor.visible &&
+                w.clone.targetX + targetX === 0)
                 return;
             actor.remove_clip();
             if (inGrab && inGrab.window === w)
@@ -3631,6 +3642,14 @@ export function registerWindow(metaWindow) {
         showHandler(actor);
     });
 
+    // GNOME 51: when a size-change effect (eg. fullscreen) completes, the
+    // actor can end up hidden after this space's moveDone has already run.
+    // Nothing shows it again, so it gets no pointer input until clicked.
+    signals.connect(actor, 'notify::visible', a => {
+        if (!a.visible)
+            scheduleStaleHideCheck(metaWindow);
+    });
+
     /**
      * Check when moving window that it's targetHeight is correct.
      */
@@ -3752,6 +3771,63 @@ export function destroyHandler(actor) {
     signals.disconnect(actor);
 }
 
+let staleHideLaters = new Set();
+let staleHideTimeouts = new Set();
+
+/**
+ * Schedule a check that re-shows a window PaperWM considers settled but whose
+ * actor was left hidden (see the 'notify::visible' handler in registerWindow).
+ * Checks on the next frame, then twice more in case the space is still busy.
+ */
+function scheduleStaleHideCheck(metaWindow) {
+    if (metaWindow._paperwmStaleHideCheck)
+        return;
+    metaWindow._paperwmStaleHideCheck = true;
+
+    const laters = global.compositor.get_laters();
+    const laterId = laters.add(Meta.LaterType.BEFORE_REDRAW, () => {
+        staleHideLaters.delete(laterId);
+        fixStaleHide(metaWindow);
+        return false;
+    });
+    staleHideLaters.add(laterId);
+
+    [100, 300].forEach((ms, i, all) => {
+        const id = GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+            staleHideTimeouts.delete(id);
+            if (i === all.length - 1)
+                delete metaWindow._paperwmStaleHideCheck;
+            fixStaleHide(metaWindow);
+            return GLib.SOURCE_REMOVE;
+        });
+        staleHideTimeouts.add(id);
+    });
+}
+
+function fixStaleHide(metaWindow) {
+    if (!spaces || metaWindow._paperwmUnmanaging)
+        return;
+    const actor = metaWindow.get_compositor_private();
+    if (!actor || actor.visible)
+        return;
+    if (metaWindow.get_workspace() !== workspaceManager.get_active_workspace())
+        return;
+    const space = spaces.spaceOfWindow(metaWindow);
+    if (!space || space._isAnimating ||
+        !space.visible.includes(metaWindow) ||
+        Easer.isEasing(metaWindow.clone))
+        return;
+    space.moveDone();
+}
+
+function clearStaleHideChecks() {
+    const laters = global.compositor.get_laters();
+    staleHideLaters.forEach(id => laters.remove(id));
+    staleHideLaters.clear();
+    staleHideTimeouts.forEach(id => GLib.source_remove(id));
+    staleHideTimeouts.clear();
+}
+
 /**
  * Removes resize, position, and other flags.  Used during cleanup etc.
  * @param {Meta.Window} metaWindow
@@ -3761,6 +3837,7 @@ export function removePaperWMFlags(w) {
     delete w._targetHeight;
     delete w._resizeHandlerAdded;
     delete w._positionHandlerAdded;
+    delete w._paperwmStaleHideCheck;
     delete w._pos_mismatch_count;
     delete w._tiled_on_minimize;
     delete w._fullscreen_frame;
@@ -4591,7 +4668,9 @@ export function move_to(space, metaWindow, options = {}) {
     }
 
     // if here need to animate
-    space.startAnimate();
+    // Keep a fullscreen window that stays in place shown: even a brief hide
+    // makes Clutter move the pointer off it (Firefox gets leave/enter).
+    space.startAnimate({ keepPlacedFullscreen: true, targetX: target });
     if (!animate ||
         ensureAnimation === Settings.EnsureViewportAnimation.NONE) {
         space.cloneContainer.x = target;
