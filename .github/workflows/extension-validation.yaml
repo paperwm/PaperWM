@@ -1,0 +1,151 @@
+#
+# GNOME Shell Extension submission validation and linting pipeline.
+#
+# Mirrors the checks performed by:
+#   - extensions.gnome.org (gitlab.gnome.org/Infrastructure/extensions-web):
+#       * Upload-time archive & metadata.json validation
+#       * Automated static review analysis via `shexli`
+#   - GNOME Shell Extensions linting standards:
+#       * GSettings schema strict compilation (`glib-compile-schemas --strict`)
+#       * XML / GTK4 UI well-formedness (`xmllint`)
+#       * ES module syntax check across shipped JS files
+#       * ESLint using the repository's GNOME GJS `.eslintrc.yml`
+#
+
+name: GNOME Extension Validation & Lint
+
+on:
+  push:
+    branches:
+      - develop
+      - release
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-submission:
+    name: Package & EGO Submission Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install GNOME packaging tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libglib2.0-bin \
+            libxml2-utils \
+            zip
+
+      - name: Validate GSettings schemas
+        run: glib-compile-schemas --strict --dry-run schemas/
+
+      - name: Validate XML and GTK4 UI files
+        run: xmllint --noout schemas/*.gschema.xml *.ui
+
+      - name: Check ES module syntax of shipped JavaScript files
+        run: |
+          node --experimental-vm-modules --input-type=module -e '
+            import fs from "node:fs";
+            import vm from "node:vm";
+            const files = fs.readdirSync(".")
+              .filter(f => f.endsWith(".js") && f !== "virtTiling.js")
+              .sort();
+            let failed = 0;
+            for (const file of files) {
+              try {
+                new vm.SourceTextModule(fs.readFileSync(file, "utf8"), { identifier: file });
+              } catch (err) {
+                console.error(`::error file=${file}::JS syntax error: ${err.message}`);
+                failed++;
+              }
+            }
+            console.log(`Checked ${files.length} JS module(s), ${failed} syntax error(s).`);
+            process.exit(failed ? 1 : 0);
+          '
+
+      - name: Build EGO release archive
+        run: make release
+
+      - name: Validate release archive against extensions.gnome.org upload rules
+        run: python3 .github/scripts/validate-ego-submission.py paperwm@paperwm.github.com.zip
+
+      - name: Upload built extension archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: extension-release-zip
+          path: paperwm@paperwm.github.com.zip
+          retention-days: 7
+
+  shexli:
+    name: EGO Static Analysis (shexli)
+    runs-on: ubuntu-latest
+    needs: validate-submission
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download built extension archive
+        uses: actions/download-artifact@v4
+        with:
+          name: extension-release-zip
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install shexli
+        run: pip install --no-cache-dir "shexli>=0.2.1,<1"
+
+      - name: Run shexli static analysis on release archive
+        run: |
+          # Scoped ignores for verified shexli 0.2.1 false positives:
+          # - EGO-M-004: shexli 0.2.1 hardcodes major > 50, but GNOME 51 is released and supported.
+          # - EGO-P-002: org.gnome.shell.extensions.paperwm.workspace is a relocatable GSettings
+          #              schema (GLib forbids declaring a fixed path on relocatable schemas).
+          # - EGO-C49-004: tiling.js guards metaWindow.get_maximized() behind runtime checks for
+          #                is_maximized() / get_maximize_flags() for GNOME 45-48 compatibility.
+          python3 .github/scripts/run-shexli.py \
+            paperwm@paperwm.github.com.zip \
+            --json-out shexli-report.json \
+            --ignore-rule EGO-M-004:metadata.json \
+            --ignore-rule EGO-P-002:schemas/org.gnome.shell.extensions.paperwm.workspace.gschema.xml \
+            --ignore-rule EGO-C49-004:tiling.js \
+            --fail-on error
+
+      - name: Upload shexli JSON report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shexli-report
+          path: shexli-report.json
+          retention-days: 7
+
+  eslint:
+    name: ESLint (GNOME GJS)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run ESLint on extension JavaScript files
+        run: >-
+          npx --yes eslint@8
+          --ignore-pattern virtTiling.js
+          --ignore-pattern 'config/**'
+          --ignore-pattern 'examples/**'
+          .
