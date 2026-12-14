@@ -1522,6 +1522,22 @@ export class Space extends Array {
         }
     }
 
+    /**
+     * GNOME's "Show Desktop" hides all windows, but not PaperWM's clones of
+     * them: the selection border and the previews of partly visible windows
+     * then stay drawn on the desktop. Hide the clones while the desktop is
+     * shown.
+     * See https://github.com/paperwm/PaperWM/issues/1227
+     */
+    updateShowingDesktop() {
+        // mutter doesn't expose the workspace's showing-desktop state, but
+        // it's the only reason a non-minimized window isn't showing on its
+        // workspace
+        const showingDesktop = this.getWindows().some(w =>
+            !w.minimized && !w.showing_on_its_workspace());
+        this.cloneContainer.visible = !showingDesktop;
+    }
+
     hideSelection() {
         this.selection.set_style_class_name('background-clear');
     }
@@ -2298,6 +2314,9 @@ export const Spaces = class Spaces extends Map {
 
         this.signals.connect(workspaceManager, 'workspaces-reordered',
             () => this.workspacesChanged());
+
+        this.signals.connect(workspaceManager, 'showing-desktop-changed',
+            () => this.forEach(space => space.updateShowingDesktop()));
 
         const OVERRIDE_SCHEMA = 'org.gnome.mutter';
         this.overrideSettings = new Gio.Settings({ schema_id: OVERRIDE_SCHEMA });
@@ -4891,6 +4910,12 @@ export function showWindow(metaWindow) {
         metaWindow.clone.cloneActor.hide();
         metaWindow.clone.cloneActor.source = null;
     }
+    // Mutter hides the actors of minimized windows and of all windows while
+    // the workspace shows the desktop: showing them here (eg. from
+    // moveDone()) would draw them on the desktop. Mutter shows them itself
+    // when they are back.
+    if (!metaWindow.showing_on_its_workspace())
+        return false;
     actor.show();
     return true;
 }
