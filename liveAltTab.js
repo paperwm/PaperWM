@@ -21,13 +21,21 @@ export function disable() {
 }
 
 export function liveAltTab(meta_window, space, { _display, _screen, binding }) {
-    let tabPopup = new LiveAltTab(binding.is_reversed(), false);
-    tabPopup.show(binding.is_reversed(), binding.get_name(), binding.get_mask());
+    showLiveAltTab(binding, false);
 }
 
 export function liveAltTabScratch(meta_window, space, { _display, _screen, binding }) {
-    let tabPopup = new LiveAltTab(binding.is_reversed(), true);
-    tabPopup.show(binding.is_reversed(), binding.get_name(), binding.get_mask());
+    showLiveAltTab(binding, true);
+}
+
+function showLiveAltTab(binding, scratchOnly) {
+    let tabPopup = new LiveAltTab(binding.is_reversed(), scratchOnly);
+    // show() returns false when there is no window to switch to (eg. no
+    // scratch windows), the popup must then be destroyed by the caller (as
+    // gnome-shell does in WindowManager._startSwitcher)
+    if (!tabPopup.show(binding.is_reversed(), binding.get_name(), binding.get_mask())) {
+        tabPopup.destroy();
+    }
 }
 
 export const LiveAltTab = GObject.registerClass(
@@ -179,6 +187,10 @@ export const LiveAltTab = GObject.registerClass(
         _onDestroy() {
             super._onDestroy();
             console.debug('#preview', 'onDestroy', this.was_accepted);
+            if (!this.fog) {
+                // destroyed before being shown: nothing to undo
+                return;
+            }
             Easer.addEase(this.fog, {
                 time: Settings.prefs.animation_time,
                 opacity: 0,
