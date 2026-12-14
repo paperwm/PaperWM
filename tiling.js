@@ -4910,6 +4910,12 @@ export function showWindow(metaWindow) {
         metaWindow.clone.cloneActor.hide();
         metaWindow.clone.cloneActor.source = null;
     }
+    // Mutter hides the actors of minimized windows and of all windows while
+    // the workspace shows the desktop: showing them here (eg. from
+    // moveDone()) would draw them on the desktop. Mutter shows them itself
+    // when they are back.
+    if (!metaWindow.showing_on_its_workspace())
+        return false;
     actor.show();
     return true;
 }
