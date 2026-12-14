@@ -4836,7 +4836,8 @@ export function focus_handler(metaWindow) {
 }
 
 /**
-   Push all minimized windows to the scratch layer
+   Push all minimized windows to the scratch layer, and restore them to the
+   tiling when unminimized (if they were tiled when minimized)
  */
 export function minimizeHandler(metaWindow) {
     if (metaWindow.minimized) {
@@ -4845,47 +4846,57 @@ export function minimizeHandler(metaWindow) {
         if (isTiled(metaWindow)) {
             metaWindow._tiled_on_minimize = true;
         }
-
-        /**
-         * Don't move the window to the scratch layer from within the
-         * 'notify::minimized' emission. `makeScratch` calls `stick()`, which
-         * synchronously removes the window from its workspace's window list.
-         * Mutter can emit 'notify::minimized' while it is iterating that very
-         * list (e.g. `meta_workspace_manager_minimize_all_on_active_workspace_except()`
-         * when a window is activated in show-desktop mode), so sticking here
-         * frees the list node mutter is iterating over => SIGSEGV.
-         * See https://github.com/paperwm/PaperWM/issues/1209
-         */
-        if (!metaWindow._minimizeScratchPending) {
-            metaWindow._minimizeScratchPending = true;
-            Utils.later_add(Meta.LaterType.BEFORE_REDRAW, () => {
-                delete metaWindow._minimizeScratchPending;
-                // the window may have been unminimized, or started unmanaging,
-                // before this callback ran
-                if (!metaWindow.minimized ||
-                    metaWindow._paperwmUnmanaging ||
-                    metaWindow.get_compositor_private() === null) {
-                    return;
-                }
-                Scratch.makeScratch(metaWindow);
-            });
-        }
+        scheduleMinimizeSync(metaWindow, Meta.LaterType.BEFORE_REDRAW);
     }
     else {
         console.debug('unminimized', metaWindow?.title);
-        if (metaWindow._minimizeScratchPending) {
-            // unminimized before the deferred scratch move ran: the window
-            // never left the tiling, so there is nothing to restore
-            delete metaWindow._tiled_on_minimize;
+        scheduleMinimizeSync(metaWindow, Meta.LaterType.IDLE);
+    }
+}
+
+/**
+ * Moves `metaWindow` to or from the scratch layer according to its *current*
+ * minimized state, from a later rather than from the 'notify::minimized'
+ * emission:
+ *
+ * - `makeScratch` calls `stick()`, which synchronously removes the window from
+ *   its workspace's window list. Mutter can emit 'notify::minimized' while it
+ *   is iterating that very list (e.g. `meta_workspace_manager_minimize_all_on_active_workspace_except()`
+ *   when a window is activated in show-desktop mode), so sticking from the
+ *   emission frees the list node mutter is iterating over => SIGSEGV.
+ *   See https://github.com/paperwm/PaperWM/issues/1209
+ *
+ * - Acting on the current state rather than on the state at emission time
+ *   makes quick minimize/unminimize sequences (e.g. toggling show-desktop)
+ *   safe: `_tiled_on_minimize` is only cleared once the window is actually
+ *   restored to the tiling, so a window minimized again before that keeps it.
+ *   See https://github.com/paperwm/PaperWM/issues/1228
+ */
+function scheduleMinimizeSync(metaWindow, laterType) {
+    // a pending sync acts on the latest state, no need for another one
+    if (metaWindow._minimizeSyncPending) {
+        return;
+    }
+    metaWindow._minimizeSyncPending = true;
+    Utils.later_add(laterType, () => {
+        delete metaWindow._minimizeSyncPending;
+        if (metaWindow._paperwmUnmanaging ||
+            metaWindow.get_compositor_private() === null) {
             return;
         }
-        if (metaWindow._tiled_on_minimize) {
-            delete metaWindow._tiled_on_minimize;
-            Utils.later_add(Meta.LaterType.IDLE, () => {
-                Scratch.unmakeScratch(metaWindow);
-            });
+
+        if (metaWindow.minimized) {
+            if (!Scratch.isScratchWindow(metaWindow)) {
+                Scratch.makeScratch(metaWindow);
+            }
         }
-    }
+        else if (metaWindow._tiled_on_minimize) {
+            delete metaWindow._tiled_on_minimize;
+            if (Scratch.isScratchWindow(metaWindow)) {
+                Scratch.unmakeScratch(metaWindow);
+            }
+        }
+    });
 }
 
 /**
