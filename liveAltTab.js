@@ -21,13 +21,21 @@ export function disable() {
 }
 
 export function liveAltTab(meta_window, space, { _display, _screen, binding }) {
-    let tabPopup = new LiveAltTab(binding.is_reversed(), false);
-    tabPopup.show(binding.is_reversed(), binding.get_name(), binding.get_mask());
+    showLiveAltTab(binding, false);
 }
 
 export function liveAltTabScratch(meta_window, space, { _display, _screen, binding }) {
-    let tabPopup = new LiveAltTab(binding.is_reversed(), true);
-    tabPopup.show(binding.is_reversed(), binding.get_name(), binding.get_mask());
+    showLiveAltTab(binding, true);
+}
+
+function showLiveAltTab(binding, scratchOnly) {
+    let tabPopup = new LiveAltTab(binding.is_reversed(), scratchOnly);
+    // show() returns false when there is no window to switch to (eg. no
+    // scratch windows), the popup must then be destroyed by the caller (as
+    // gnome-shell does in WindowManager._startSwitcher)
+    if (!tabPopup.show(binding.is_reversed(), binding.get_name(), binding.get_mask())) {
+        tabPopup.destroy();
+    }
 }
 
 export const LiveAltTab = GObject.registerClass(
@@ -118,13 +126,30 @@ export const LiveAltTab = GObject.registerClass(
             return super._keyPressHandler(keysym, mutterActionId);
         }
 
+        /**
+         * The window at index `num` of the switcher.
+         *
+         * When a window is closed while the switcher is open, gnome-shell
+         * removes its icon from `_items` but not from `_switcherList.windows`,
+         * so only `_items` matches the indices the switcher hands out.
+         */
+        _windowAt(num) {
+            return this._items[num]?.window ?? null;
+        }
+
         _select(num) {
-            let to = this._switcherList.windows[num];
+            let to = this._windowAt(num);
 
             this.clone && this.clone.destroy();
             this.clone = null;
 
-            let actor = to.get_compositor_private();
+            let actor = to?.get_compositor_private();
+            if (!actor) {
+                // the window is gone (or going): nothing to preview
+                this._selectedIndex = num;
+                this._switcherList.highlight(num);
+                return;
+            }
             actor.remove_clip();
             let frame = to.get_frame_rect();
             let clone = new Clutter.Clone({ source: actor });
@@ -162,6 +187,10 @@ export const LiveAltTab = GObject.registerClass(
         _onDestroy() {
             super._onDestroy();
             console.debug('#preview', 'onDestroy', this.was_accepted);
+            if (!this.fog) {
+                // destroyed before being shown: nothing to undo
+                return;
+            }
             Easer.addEase(this.fog, {
                 time: Settings.prefs.animation_time,
                 opacity: 0,
@@ -175,10 +204,13 @@ export const LiveAltTab = GObject.registerClass(
                 },
             });
             let index = this.was_accepted ? this._selectedIndex : 0;
-            let to = this._switcherList.windows[index];
+            let to = this._windowAt(index);
+            let actor = to?.get_compositor_private();
+            if (!actor) {
+                return;
+            }
             Tiling.focus_handler(to);
-            let actor = to.get_compositor_private();
-            if (this.was_accepted) {
+            if (this.was_accepted && this.clone) {
                 actor.x = this.clone.x;
                 actor.y = this.clone.y;
             }
