@@ -1,97 +1,104 @@
 import GLib from 'gi://GLib';
 
-let pointerWatcher = null;
+import { Utils } from './imports.js';
 
-/**
- * Return a pointer watcher that works before and after GNOME Shell 51.
- *
- * GNOME Shell 51 removed its private pointerWatcher.js module in favour of
- * Meta.CursorTracker's position-invalidated signal. Older Shell releases do
- * not expose that signal, so use the former polling behaviour as a fallback.
- *
- * @returns {PointerWatcher}
- */
-export function getPointerWatcher() {
-    pointerWatcher ??= new PointerWatcher();
-    return pointerWatcher;
+/*
+  Calls back when the pointer moves.
+
+  GNOME Shell 51 removed its private ui/pointerWatcher.js module. From GNOME 50
+  on, Shell only runs as a Wayland compositor, where mutter emits
+  MetaCursorTracker::position-invalidated on every pointer motion, so we
+  connect to that.
+
+  On GNOME 45-49 Shell can still be an X11 compositor, where mutter only emits
+  that signal for events over Shell's own actors, not over client windows. So
+  there we poll the pointer, as Shell's former pointerWatcher.js did.
+*/
+
+const POLL_INTERVAL_MS = 100;
+
+let watcher = null;
+
+export function enable() {
+    watcher = new PointerWatcher();
 }
 
-class PointerWatch {
-    constructor(watcher, interval, callback) {
-        this.watcher = watcher;
-        this.interval = interval;
-        this.callback = callback;
-    }
+export function disable() {
+    watcher.destroy();
+    watcher = null;
+}
 
-    remove() {
-        this.watcher._removeWatch(this);
-    }
+/**
+ * Calls `callback(x, y)` whenever the pointer moves.
+ *
+ * @param {Function} callback
+ * @returns {object} the watch, to pass to `removeWatch`
+ */
+export function addWatch(callback) {
+    return watcher.addWatch(callback);
+}
+
+/**
+ * @param {object} watch a watch returned by `addWatch`
+ */
+export function removeWatch(watch) {
+    watcher.removeWatch(watch);
 }
 
 class PointerWatcher {
     constructor() {
-        this._watches = [];
+        this._watches = new Set();
         this._cursorTracker = null;
         this._positionInvalidatedId = 0;
         this._timeoutId = 0;
-        this._pointerX = null;
-        this._pointerY = null;
+        [this._pointerX, this._pointerY] = global.get_pointer();
     }
 
-    addWatch(interval, callback) {
-        // Avoid calling a new watch for the pointer's current position.
+    addWatch(callback) {
+        // Bring the position up to date first, so the new watch isn't
+        // called for where the pointer already is.
         this._updatePointer();
 
-        const watch = new PointerWatch(this, interval, callback);
-        this._watches.push(watch);
-        this._updateSource();
+        const watch = { callback };
+        this._watches.add(watch);
+        if (this._watches.size === 1)
+            this._startWatching();
+
         return watch;
     }
 
-    _removeWatch(watch) {
-        const index = this._watches.indexOf(watch);
-        if (index === -1)
-            return;
-
-        this._watches.splice(index, 1);
-        this._updateSource();
+    removeWatch(watch) {
+        this._watches.delete(watch);
+        if (this._watches.size === 0)
+            this._stopWatching();
     }
 
-    _updateSource() {
-        this._removeSource();
-        if (this._watches.length === 0)
-            return;
+    destroy() {
+        this._watches.clear();
+        this._stopWatching();
+    }
 
-        // This is the GNOME Shell 51 path. Connecting can fail on older
-        // releases where CursorTracker does not yet expose this signal.
-        try {
+    _startWatching() {
+        if (Utils.version[0] >= 50) {
             this._cursorTracker = global.backend.get_cursor_tracker();
             this._positionInvalidatedId = this._cursorTracker.connect(
                 'position-invalidated', () => this._updatePointer());
             return;
-        } catch {
-            this._cursorTracker = null;
-            this._positionInvalidatedId = 0;
         }
 
-        const interval = Math.min(...this._watches.map(watch => watch.interval));
         this._timeoutId = GLib.timeout_add(
-            GLib.PRIORITY_DEFAULT,
-            interval,
-            () => {
+            GLib.PRIORITY_DEFAULT, POLL_INTERVAL_MS, () => {
                 this._updatePointer();
                 return GLib.SOURCE_CONTINUE;
             });
-        GLib.Source.set_name_by_id(
-            this._timeoutId, '[paperwm] pointer watcher');
+        GLib.Source.set_name_by_id(this._timeoutId, '[paperwm] pointer watcher');
     }
 
-    _removeSource() {
+    _stopWatching() {
         if (this._positionInvalidatedId) {
             this._cursorTracker.disconnect(this._positionInvalidatedId);
             this._positionInvalidatedId = 0;
         }
-
         this._cursorTracker = null;
 
         if (this._timeoutId) {
@@ -100,30 +107,19 @@ class PointerWatcher {
         }
     }
 
-    _getPointer() {
-        if (this._cursorTracker) {
-            const [point] = this._cursorTracker.get_pointer();
-            return [point.x, point.y];
-        }
-
-        return global.get_pointer();
-    }
-
     _updatePointer() {
-        const [x, y] = this._getPointer();
-        if (this._pointerX === x && this._pointerY === y)
+        const [x, y] = global.get_pointer();
+        if (x === this._pointerX && y === this._pointerY)
             return;
 
         this._pointerX = x;
         this._pointerY = y;
 
-        // A callback may remove itself, so only advance while the same watch
-        // remains at the current index.
-        for (let i = 0; i < this._watches.length;) {
-            const watch = this._watches[i];
-            watch.callback(x, y);
-            if (watch === this._watches[i])
-                i++;
+        // Callbacks may add or remove watches, so call the watches present
+        // now that haven't been removed by an earlier callback.
+        for (const watch of [...this._watches]) {
+            if (this._watches.has(watch))
+                watch.callback(x, y);
         }
     }
 }

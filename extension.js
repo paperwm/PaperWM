@@ -7,7 +7,8 @@ import * as Util from 'resource:///org/gnome/shell/misc/util.js';
 
 import {
     Utils, Settings, Gestures, Keybindings, LiveAltTab, Navigator,
-    Stackoverlay, Scratch, Workspace, Tiling, Topbar, Patches, App, Grab
+    Stackoverlay, Scratch, Workspace, Tiling, Topbar, Patches, App, Grab,
+    PointerWatcher
 } from './imports.js';
 
 import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
@@ -47,7 +48,7 @@ import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
 
 export default class PaperWM extends Extension {
     modules = [
-        Utils, Settings, Patches,
+        Utils, Settings, Patches, PointerWatcher,
         Gestures, Keybindings, LiveAltTab, Navigator, Stackoverlay, Scratch,
         Workspace, Tiling, Topbar, App, Grab,
     ];

@@ -2,16 +2,15 @@ import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as Config from 'resource:///org/gnome/shell/misc/config.js';
 
 import { Patches, Tiling } from './imports.js';
 
-let DesktopAppInfo;
-try {
-    ({ DesktopAppInfo } = (await import('gi://GioUnix')).default);
-} catch {
-    // GioUnix was split out of Gio in GLib 2.80 (GNOME 46).
-    ({ DesktopAppInfo } = (await import('gi://Gio')).default);
-}
+// DesktopAppInfo moved from Gio to GioUnix; GNOME Shell uses GioUnix from 50.
+const shellMajor = parseInt(Config.PACKAGE_VERSION);
+const { DesktopAppInfo } = shellMajor >= 50
+    ? (await import('gi://GioUnix')).default
+    : (await import('gi://Gio')).default;
 
 /*
   Application functionality, like global new window actions etc.

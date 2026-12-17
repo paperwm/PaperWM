@@ -33,6 +33,7 @@ export function disable() {
     grabbed = null;
     Utils.timeout_remove(dragDriftTimeout);
     dragDriftTimeout = null;
+    virtualKeyboard = null;
 }
 
 /**
@@ -44,9 +45,7 @@ export function disable() {
 let virtualKeyboard;
 export function getVirtualKeyboard() {
     if (!virtualKeyboard) {
-        virtualKeyboard = (global.stage.get_context?.().get_backend() ??
-            Clutter.get_default_backend())
-            .get_default_seat()
+        virtualKeyboard = Utils.getSeat()
             .create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
     }
     return virtualKeyboard;

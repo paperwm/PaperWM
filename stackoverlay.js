@@ -5,9 +5,10 @@ import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-import * as PointerWatcher from './pointerwatcher.js';
 
-import { Settings, Utils, Tiling, Grab, Scratch } from './imports.js';
+import {
+    Settings, Utils, Tiling, Grab, Scratch, PointerWatcher
+} from './imports.js';
 
 /*
   The stack overlay decorates the top stacked window with its icon and
@@ -43,15 +44,21 @@ import { Settings, Utils, Tiling, Grab, Scratch } from './imports.js';
   restack loops)
 */
 
-let pointerWatch, previewPointerWatcher;
+let pointerWatch, previewPointerWatch;
 export function enable(_extension) {
 
 }
 
 export function disable() {
-    previewPointerWatcher?.remove();
-    previewPointerWatcher = null;
+    removePreviewPointerWatch();
     disableMultimonitorSupport();
+}
+
+function removePreviewPointerWatch() {
+    if (previewPointerWatch) {
+        PointerWatcher.removeWatch(previewPointerWatch);
+        previewPointerWatch = null;
+    }
 }
 
 /**
@@ -69,7 +76,12 @@ export function multimonitorSupport() {
 }
 
 export function enableMultimonitorSupport() {
-    pointerWatch = PointerWatcher.getPointerWatcher().addWatch(100,
+    // called on every monitor change, so keep a single watch
+    if (pointerWatch) {
+        return;
+    }
+
+    pointerWatch = PointerWatcher.addWatch(
         () => {
             // if overview return
             if (Main.overview.visible) {
@@ -108,8 +120,10 @@ export function enableMultimonitorSupport() {
 }
 
 export function disableMultimonitorSupport() {
-    pointerWatch?.remove();
-    pointerWatch = null;
+    if (pointerWatch) {
+        PointerWatcher.removeWatch(pointerWatch);
+        pointerWatch = null;
+    }
     console.debug('paperwm multimonitor support is DISABLED');
 }
 
@@ -276,12 +290,11 @@ export class StackOverlay {
         }
 
         // create pointerwatcher to ensure preview is removed
-        previewPointerWatcher?.remove();
-        previewPointerWatcher = PointerWatcher.getPointerWatcher().addWatch(200, () => {
+        removePreviewPointerWatch();
+        previewPointerWatch = PointerWatcher.addWatch(() => {
             if (!this._pointerIsAtEdge()) {
                 this.removePreview();
-                previewPointerWatcher?.remove();
-                previewPointerWatcher = null;
+                removePreviewPointerWatch();
             }
         });
 
