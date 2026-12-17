@@ -1,4 +1,3 @@
-import Clutter from 'gi://Clutter';
 import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 
@@ -9,8 +8,6 @@ import {
     App, Scratch, LiveAltTab, Topbar
 } from './imports.js';
 
-const Seat = (global.stage.get_context?.().get_backend() ??
-    Clutter.get_default_backend()).get_default_seat();
 const display = global.display;
 
 const KEYBINDINGS_KEY = 'org.gnome.shell.extensions.paperwm.keybindings';
@@ -502,7 +499,7 @@ export function unbindkey(actionIdOrKeystr) {
 }
 
 export function devirtualizeMask(gdkVirtualMask) {
-    const keymap = Seat.get_keymap();
+    const keymap = Utils.getSeat().get_keymap();
     let [success, rawMask] = keymap.map_virtual_modifiers(gdkVirtualMask);
     if (!success)
         throw new Error(`Couldn't devirtualize mask ${gdkVirtualMask}`);

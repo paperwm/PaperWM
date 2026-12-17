@@ -15,6 +15,18 @@ import { Lib } from './imports.js';
 const Display = global.display;
 export let version = Config.PACKAGE_VERSION.split('.').map(Number);
 
+/**
+ * Returns the default Clutter seat.
+ */
+export function getSeat() {
+    // ClutterActor.get_context() is available from GNOME 47, and
+    // Clutter.get_default_backend() was removed in GNOME 51.
+    const backend = version[0] >= 47
+        ? global.stage.get_context().get_backend()
+        : Clutter.get_default_backend();
+    return backend.get_default_seat();
+}
+
 let warpRipple;
 
 let signals, touchCoords;
@@ -284,9 +296,7 @@ export function warpPointerToMonitor(monitor, params = { center: false, ripple: 
  * Optionally shows a ripple effect after warp.
  */
 export function warpPointer(x, y, ripple = true) {
-    const seat = (global.stage.get_context?.().get_backend() ??
-        Clutter.get_default_backend()).get_default_seat();
-    seat.warp_pointer(x, y);
+    getSeat().warp_pointer(x, y);
     if (ripple) {
         warpRipple.playAnimation(x, y);
     }
@@ -549,10 +559,10 @@ export class Signals extends Map {
         let ids = this.get(object);
         if (ids) {
             if (id === null) {
-                ids.forEach(id => this._disconnect(object, id));
+                ids.forEach(id => object.disconnect(id));
                 ids = [];
             } else {
-                this._disconnect(object, id);
+                object.disconnect(id);
                 let i = ids.indexOf(id);
                 if (i > -1) {
                     ids.splice(i, 1);
@@ -563,20 +573,9 @@ export class Signals extends Map {
         }
     }
 
-    // Objects can be disposed from the C side (GJS logs "has been already
-    // disposed" and "../gobject/gsignal.c: no handler with id"); disconnecting
-    // from such an object must not throw.
-    _disconnect(object, id) {
-        try {
-            object.disconnect(id);
-        } catch (e) {
-            console.warn(`Signals: failed to disconnect ${id} from ${object}: ${e}`);
-        }
-    }
-
     destroy() {
         for (let [object, signals] of this) {
-            signals.forEach(id => this._disconnect(object, id));
+            signals.forEach(id => object.disconnect(id));
             this.delete(object);
         }
     }
